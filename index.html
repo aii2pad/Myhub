@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>My Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+<meta name="claude:search" content="A personal dashboard web app with a menu: clock, world clock, stopwatch and timer; a planner calendar with Thailand national holidays; weather, news and sports score links; simple, scientific, graphing and construction calculators; notes and a to-do list.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#6a7380;--ac:#2563eb;--bd:#dfe3e8;--hol:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1b2026;--tx:#e8ebef;--mu:#98a1ad;--ac:#6ea0ff;--bd:#2c333b;--hol:#ff7a7a}}
+:root[data-theme="dark"]{--bg:#111418;--card:#1b2026;--tx:#e8ebef;--mu:#98a1ad;--ac:#6ea0ff;--bd:#2c333b;--hol:#ff7a7a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--bd)}
+header b{flex:1}
+button,select,input,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
+button{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--bd);scrollbar-width:none}
+.hero{text-align:center;padding:22px 14px}.hero .big{font-size:3.4rem}.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}.tiles a{display:block;text-align:center;padding:18px 8px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);text-decoration:none;font-weight:600}.tiles a span{display:block;font-size:1.8rem}
+nav a{flex:0 0 auto;white-space:nowrap;display:block;padding:12px;color:var(--tx);text-decoration:none;border-radius:8px}nav a.on{background:var(--ac);color:#fff}
+main{max-width:720px;margin:0 auto;padding:14px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.pane{display:none}.pane.on{display:block}
+.big{font-size:3rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.mu{color:var(--mu);font-size:.9rem}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.row>input,.row>select{flex:1;min-width:90px}
+.wc{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal div{min-height:52px;border:1px solid var(--bd);border-radius:6px;padding:2px;font-size:.75rem;overflow:hidden;cursor:pointer}
+.cal .h{min-height:0;border:0;text-align:center;color:var(--mu);cursor:default}
+.cal .sel{outline:2px solid var(--ac)}.cal .td{background:color-mix(in srgb,var(--ac) 15%,transparent)}
+.dot{display:block;border-radius:3px;color:#fff;padding:0 3px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.65rem}
+.hol{color:var(--hol)}
+.ev{border-left:6px solid;padding:6px 10px;margin:6px 0;background:var(--bg);border-radius:6px}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.keys button{padding:12px 0}
+.disp{width:100%;font-size:1.6rem;text-align:right}
+.link{display:block;padding:12px;margin:6px 0;border:1px solid var(--bd);border-radius:8px;color:var(--ac);text-decoration:none}
+canvas{width:100%;height:auto;border:1px solid var(--bd);border-radius:8px;background:var(--card)}
+textarea{width:100%;min-height:80px}
+.del{float:right;padding:2px 8px}
+#home{--hb:#faf6f1;--hi:#1c1917;--ha:#b76e79;--hs:#efe3dc;font-family:'Jost',system-ui,sans-serif;background:var(--hb);color:var(--hi);margin:-14px;padding-bottom:28px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #home{--hb:#17130f;--hi:#f3ece6;--ha:#e0a3ad;--hs:#2a211d}}
+:root[data-theme="dark"] #home{--hb:#17130f;--hi:#f3ece6;--ha:#e0a3ad;--hs:#2a211d}
+main:has(#home.on){max-width:1040px}
+#home h1,#home h2{font-family:'Playfair Display',Georgia,serif;font-weight:500}
+.tick{overflow:hidden;background:var(--hi);color:var(--hb);padding:8px 0;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
+.tick div{display:inline-block;padding-left:100%;animation:mq 30s linear infinite}.tick span{margin:0 28px}
+@keyframes mq{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.tick div{animation:none;padding-left:0}}
+.split{display:grid;grid-template-columns:1fr 1fr;min-height:340px}
+.hsl{background:#111;color:#fff;padding:40px 28px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px}
+.hsl h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:0}.hsl p{margin:0;color:#cfc8c2}.hsl .eyebrow{letter-spacing:.2em;text-transform:uppercase;font-size:.75rem;color:#e0a3ad}
+.ctas{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.cta{display:inline-block;padding:11px 22px;background:#fff;color:#111;text-decoration:none;letter-spacing:.1em;text-transform:uppercase;font-size:.78rem;border:1px solid #fff}.cta.o{background:none;color:#fff}
+.hsr{background:linear-gradient(160deg,#f4d9d3,#e9b8b1 55%,#d99aa0);color:#2b1a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;gap:6px}
+.hclock{font-family:'Playfair Display',Georgia,serif;font-size:clamp(2.6rem,8vw,4.2rem);font-variant-numeric:tabular-nums}.hsr .mu{color:#6b4545}
+@media(max-width:620px){.split{grid-template-columns:1fr}}
+#home .sec{text-align:center;font-size:1.7rem;margin:34px 0 16px}
+#home .tiles{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));padding:0 14px;margin:0}
+#home .tiles a{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;border-radius:0;color:#2b1a1a;font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:1.05rem;transition:transform .25s}
+#home .tiles a:hover{transform:scale(1.04)}
+#home .tiles a:nth-child(1){background:#f4d9d3}#home .tiles a:nth-child(2){background:#e8d5c4}#home .tiles a:nth-child(3){background:#dfe3d3}#home .tiles a:nth-child(4){background:#e7d0dc}#home .tiles a:nth-child(5){background:#d8dfe8}#home .tiles a:nth-child(6){background:#efe0b8}#home .tiles a:nth-child(7){background:#d9cfc7}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:34px 14px 0;border-top:1px solid var(--hs);border-bottom:1px solid var(--hs);text-align:center;padding:18px 0}
+.stats b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:2rem;font-weight:500;color:var(--ha)}.stats span{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+@media(max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}}
+#home #hs{padding:0 14px}#home .ev{background:var(--hs);border-radius:0;border-left-width:3px;color:var(--hi)}#home .mu{color:inherit;opacity:.7}
+#home .hero2{background:linear-gradient(160deg,#f4d9d3,#e9b8b1 55%,#d99aa0);color:#2b1a1a;text-align:center;padding:34px 14px}
+#home .hero2 .hclock{font-size:clamp(3.6rem,19vw,7.5rem);line-height:1}#home .hero2 .mu{color:#6b4545;opacity:1}
+#home .hw{padding:14px}#home .card{background:var(--card);color:var(--tx)}#home .card .mu{color:var(--mu);opacity:1}#home .card #hs{padding:0}
+.ak{stroke:var(--tx);fill:none}.af{fill:var(--card);stroke:var(--bd);stroke-width:2}.at{fill:var(--tx);font-family:system-ui,sans-serif}.as{stroke:var(--hol);fill:none}.as2{fill:var(--hol)}
+.cp{display:block;width:100%;height:150px;margin:8px 0;border-radius:14px;font-size:3.4rem;font-weight:700;font-variant-numeric:tabular-nums;border:2px solid var(--bd);line-height:1.1}.cp.on{background:var(--ac);color:#fff;border-color:var(--ac)}.cp.lost{background:var(--hol);color:#fff;border-color:var(--hol)}
+.aa{stroke:var(--ac)}
+.cb{display:grid;gap:10px;margin:10px 0}.cb .cp{margin:0}.cb.tb #cp1{transform:rotate(180deg)}
+.cb.lr,.cb.lu{grid-template-columns:1fr 1fr}.cb.lr #cp0,.cb.lu #cp0{order:-1}.cb.lr .cp{height:300px;font-size:2.4rem}.cb.lu .cp{height:240px;font-size:2.4rem}
+.ci{display:inline-flex;align-items:center;justify-content:center;gap:12px}.cb.lu .ci{flex-direction:column;gap:6px}.cb.lr #cp0 .ci{transform:rotate(90deg)}.cb.lr #cp1 .ci{transform:rotate(-90deg)}
+#weather{background:linear-gradient(180deg,#4a90e2,#6aa8ea 45%,#5b9be0);color:#fff;margin:-14px;padding:14px 14px 30px;min-height:100vh;transition:background .4s}#weather.n{background:linear-gradient(180deg,#1b2a4a,#2d4272 60%,#26385f)}
+#weather .g{background:rgba(255,255,255,.15);border-radius:14px;padding:14px;margin-bottom:10px}#weather .mu{color:rgba(255,255,255,.78)}
+#weather input,#weather button{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.35)}#weather input::placeholder{color:rgba(255,255,255,.75)}#weather button.p{background:#fff;color:#2563eb;border-color:#fff}
+#weather .wc{border-color:rgba(255,255,255,.25)}#weather .wc:has([data-ws]){cursor:pointer}
+.wxhero{display:flex;justify-content:space-between;align-items:center;padding:14px 4px 10px}.wxt{font-size:5.2rem;font-weight:300;line-height:1}.wxi{font-size:4.2rem}
+.hrs{display:flex;gap:18px;overflow-x:auto;padding:8px 0 2px}.hc{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:46px;font-size:.78rem}.hc b{font-size:1rem}
+.dr{display:grid;grid-template-columns:1fr 56px 36px 84px;align-items:center;padding:9px 0;gap:6px}.dr .tp{text-align:right;font-weight:600}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}#weather .gr .g{margin:0}.gr b{display:block;font-size:1.3rem;margin-top:6px}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%}
+body[data-p]{background-image:linear-gradient(180deg,color-mix(in srgb,var(--pa,transparent) 18%,transparent),transparent 300px);background-repeat:no-repeat}body[data-p=home],body[data-p=weather]{background-image:none}
+section.on{animation:fi .3s ease}@keyframes fi{from{opacity:0;transform:translateY(8px)}}
+header b{color:var(--ac)}
+body[data-p=clock]{--ac:#0891b2;--pa:#06b6d4}body[data-p=clock] .big{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ac);text-shadow:0 0 16px color-mix(in srgb,var(--ac) 45%,transparent)}
+body[data-p=calendar]{--ac:#6366f1;--pa:#818cf8}body[data-p=calendar] .card{border-radius:6px}body[data-p=calendar] .cal div{border-radius:10px}
+body[data-p=calc]{--ac:#ea580c;--pa:#fb923c}body[data-p=calc] .keys button{border-radius:14px;font-weight:600;font-size:1.1rem;padding:15px 0}body[data-p=calc] .disp{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2rem}
+body[data-p=news]{--ac:#dc2626;--pa:#f87171}body[data-p=news] main{font-family:Georgia,'Times New Roman',serif}body[data-p=news] .card{border-radius:2px;border-top:4px solid var(--ac)}body[data-p=news] .ev b{font-size:1.05rem}
+body[data-p=sports]{--ac:#16a34a;--pa:#4ade80}body[data-p=sports] .card{border-left:6px solid var(--ac)}body[data-p=sports] .wc b{font-variant-numeric:tabular-nums}
+body[data-p=notes]{--ac:#ca8a04;--pa:#facc15}body[data-p=notes] .card{background:color-mix(in srgb,#fde047 22%,var(--card));border-color:color-mix(in srgb,#eab308 40%,var(--bd));box-shadow:2px 3px 0 rgba(0,0,0,.08)}
+body[data-p=clock]{--pa:#7dd3e8;--ac:#7dd3e8}body[data-p=calendar]{--pa:#b4b8f5;--ac:#b4b8f5}body[data-p=calc]{--pa:#ffc9a3;--ac:#ffc9a3}body[data-p=news]{--pa:#f5a9a9;--ac:#f5a9a9}body[data-p=sports]{--pa:#a7e3b9;--ac:#a7e3b9}body[data-p=notes]{--pa:#fde68a;--ac:#fde68a}
+body[data-p]:not([data-p=home]):not([data-p=weather]){--pbg:color-mix(in srgb,var(--pa) 24%,#fff);--ac2:color-mix(in srgb,var(--pa) 45%,#1f2937);background-color:var(--pbg)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body[data-p]:not([data-p=home]):not([data-p=weather]){--pbg:color-mix(in srgb,var(--pa) 13%,#14171b);--ac2:color-mix(in srgb,var(--pa) 75%,#fff)}}
+:root[data-theme="dark"] body[data-p]:not([data-p=home]):not([data-p=weather]){--pbg:color-mix(in srgb,var(--pa) 13%,#14171b);--ac2:color-mix(in srgb,var(--pa) 75%,#fff)}
+body[data-p]:not([data-p=home]):not([data-p=weather]) header,body[data-p]:not([data-p=home]):not([data-p=weather]) nav{background:color-mix(in srgb,var(--pa) 28%,var(--card));border-color:color-mix(in srgb,var(--pa) 55%,var(--bd))}
+body[data-p]:not([data-p=home]):not([data-p=weather]) .card{background:color-mix(in srgb,var(--pa) 7%,var(--card));border-color:color-mix(in srgb,var(--pa) 50%,var(--bd));border-radius:16px}
+body[data-p=notes] .card{background:color-mix(in srgb,#fde68a 35%,var(--card))}
+body[data-p] header b,body[data-p] .link{color:var(--ac2,var(--ac))}
+body[data-p] button.p,body[data-p] .tabs button.on,body[data-p] nav a.on,body[data-p] .cp.on{color:#1f2937}
+body[data-p=weather] button.p{color:#2563eb}
+body[data-p=clock] .big{color:var(--ac2);text-shadow:0 0 16px color-mix(in srgb,var(--ac) 70%,transparent)}
+.cal .sel{outline-width:3px}
+a.ev.nl{display:block;color:inherit;text-decoration:none}a.ev.nl:active{opacity:.7}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #weather{background:linear-gradient(180deg,#1b2a4a,#2d4272 60%,#26385f)}}
+:root[data-theme="dark"] #weather{background:linear-gradient(180deg,#1b2a4a,#2d4272 60%,#26385f)}
+body[data-p=board]{--pa:#d8b4fe;--ac:#d8b4fe}
+.bd{display:grid;gap:10px}.tc{border-radius:18px;padding:14px;color:#1f2937;text-align:center;border:3px solid transparent}.tc.lead{border-color:#1f2937}
+.tc input[type=text]{width:100%;text-align:center;font-weight:700;font-size:1.1rem;background:rgba(255,255,255,.55);border-color:rgba(0,0,0,.12);color:#1f2937}
+.tc .sc{font-size:5.5rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;margin:8px 0}.tc .bt{display:flex;gap:8px}.tc .bt button{flex:1;font-size:1.5rem;padding:14px 0;font-weight:700;background:rgba(255,255,255,.65);color:#1f2937;border-color:rgba(0,0,0,.12)}
+.tc .tb{display:flex;justify-content:space-between;align-items:center}.tc input[type=color]{width:38px;padding:2px;height:34px}.tc .x{padding:2px 9px;background:rgba(255,255,255,.55);color:#1f2937;border-color:rgba(0,0,0,.12)}
+.win{background:#fde68a;color:#1f2937;border-radius:12px;padding:10px;text-align:center;font-weight:700;margin-bottom:10px}.btt{font-size:3.6rem;font-weight:700;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+body[data-p=random]{--pa:#99e0d0;--ac:#99e0d0}
+.die{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:64px;margin:6px;border-radius:14px;background:var(--card);border:2px solid var(--bd);font-size:1.6rem;font-weight:700}.die.six{font-size:4.2rem;border:0;background:none;min-width:0;height:auto;line-height:1}
+body[data-p=sports][data-p]:not([data-p=home]):not([data-p=weather]){--pbg:#0b0d11;background-color:#0b0d11;background-image:none;color:#e8ebef;--ac2:#8fe0a8}
+body[data-p=sports][data-p]:not([data-p=home]):not([data-p=weather]) header,body[data-p=sports][data-p]:not([data-p=home]):not([data-p=weather]) nav{background:#14171d;border-color:#262b33}
+body[data-p=sports] nav a{color:#e8ebef}body[data-p=sports] nav a.on{color:#1f2937}body[data-p=sports] .mu{color:#98a1ad}body[data-p=sports] select,body[data-p=sports] button:not(.p){background:#1b2026;color:#e8ebef;border-color:#2c333b}
+.sh{font-size:1.05rem;margin:16px 0 8px}
+.mc{background:#14171d;color:#e8ebef;border-radius:12px;padding:14px 10px;margin-bottom:10px;border-left:6px solid var(--h);border-right:6px solid var(--a)}
+.mt{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;gap:8px}.tn{font-weight:600;font-size:.95rem}.tn.r{text-align:right}.vs{font-size:1.1rem}.sc2{font-size:1.4rem;min-width:64px;text-align:center}
+.cr{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;font-size:.7rem;font-weight:800;color:#111;text-shadow:0 0 2px rgba(255,255,255,.4)}.cr i{position:absolute;right:-8px;bottom:-4px;background:#14171d;color:#e8ebef;border:1px solid #3a4150;border-radius:9px;min-width:18px;padding:0 3px;font-size:.65rem;font-style:normal;font-weight:700;text-align:center;text-shadow:none}
+.ms{text-align:center;font-size:.78rem;color:#98a1ad;margin:8px 0 6px}
+.st{display:grid;grid-template-columns:36px 1fr 74px 1fr 36px;align-items:center;gap:6px;font-size:.8rem;margin:4px 0}.st span{text-align:center;color:#98a1ad}.st b{font-weight:600}.st .bl,.st .br{height:5px;display:flex;border-radius:3px;background:rgba(255,255,255,.07)}.st .bl{justify-content:flex-end}.st i{display:block;height:100%;border-radius:3px;min-width:2px}
+.ge{display:flex;gap:8px;align-items:center;margin:8px 0 0;font-size:.9rem}.ge.a{justify-content:flex-end}.ge small{color:#98a1ad;min-width:34px}.ge.a small{text-align:right}
+.mh{cursor:pointer}.md{margin-top:10px;border-top:1px solid #262b33;padding-top:10px}.mtabs{display:flex;gap:6px;margin-bottom:8px}.mtabs button{flex:1;padding:6px 0;font-size:.85rem}body[data-p=sports] .mtabs button.on{background:#e8ebef;color:#14171d}
+.lu{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:.85rem}.pl{padding:3px 0}.pl small{color:#98a1ad}.cr.s{width:24px;height:24px;font-size:.55rem}
+#stb{border-radius:12px;overflow:hidden}.tr{display:grid;grid-template-columns:26px 1fr 28px 28px 28px 28px 36px 36px;align-items:center;padding:8px;border-bottom:1px solid #20252d;font-size:.85rem;background:#14171d;color:#e8ebef;border-left:4px solid transparent}.tr span{text-align:center}.tr .tm2{display:flex;align-items:center;gap:8px;font-weight:600;overflow:hidden;white-space:nowrap;text-align:left}.tr.th{color:#98a1ad;font-size:.75rem}.tr.z1{border-left-color:#22c55e}.tr.z3{border-left-color:#ef4444}.tr b{text-align:center}
+</style></head><body>
+<header><b id="ttl">🧭 My Hub</b><button id="th">◐</button></header>
+<nav id="nav"></nav>
+<main>
+<section id="home"><div class="hero2"><div class="mu" id="hg"></div><div class="hclock" id="hc"></div><div class="mu" id="hd"></div></div>
+<div class="hw"><div class="card"><b>Weather</b><div class="row" style="gap:14px;flex-wrap:nowrap"><div style="font-size:3.6rem" id="hwi">🌡️</div><div style="flex:1"><div style="font-size:2rem;font-weight:700" id="hwt">--°C</div><div id="hwc" class="mu">Press Refresh to load</div><div id="hwh" class="mu"></div></div></div><div class="row"><input id="wcity" placeholder="City"><button class="p" id="hwb">Refresh</button><button id="hwl" aria-label="Use my location">📍</button></div><div class="mu" id="hws"></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><b>Calendar</b><span class="mu" id="hmn"></span></div><div class="cal" id="hcal"></div><div id="hs" style="margin-top:8px"></div></div>
+<div class="card" id="lvc" hidden><b>⚽ Premier League live</b><div class="mu" id="hss"></div><div id="hsl"><div class="mu">Looking for a live match…</div></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><b>📰 News</b><select id="hnc" style="flex:0 1 160px"></select></div><div class="mu" id="hns"></div><div id="hnl"></div></div></div></section>
+<section id="clock"><div class="tabs" data-tabs><button data-t="c1">Clock</button><button data-t="c2">World</button><button data-t="c3">Stopwatch</button><button data-t="c4">Timer</button><button data-t="c5">Chess</button></div>
+<div class="pane" id="c1"><div class="card"><div id="an" style="display:flex;justify-content:center;margin:6px 0 12px"></div><div class="big" id="now"></div><div class="mu" style="text-align:center" id="dt"></div></div></div>
+<div class="pane" id="c2"><div class="card"><div class="row"><input id="wq" list="wcl" placeholder="Search a city, e.g. Chicago" autocomplete="off"><button class="p" id="wa">Add</button></div><datalist id="wcl"></datalist><div class="mu" id="wm"></div><div id="wl"></div></div></div>
+<div class="pane" id="c3"><div class="card"><div id="swf" style="display:flex;justify-content:center;margin:6px 0 12px"></div><div class="big" id="sw">00:00.00</div><div class="row"><button class="p" id="s1">Start</button><button id="s2">Lap</button><button id="s3">Reset</button></div><div id="laps" class="mu"></div></div></div>
+<div class="pane" id="c4"><div class="card"><div id="tmf" style="display:flex;justify-content:center;margin:6px 0 12px"></div><div class="big" id="tm">05:00</div><div class="row"><input id="tmin" type="number" min="0" value="5" placeholder="min"><input id="tsec" type="number" min="0" max="59" value="0" placeholder="sec"></div><div class="row"><button class="p" id="t1">Start</button><button id="t2">Reset</button></div></div></div>
+<div class="pane" id="c5"><div class="card"><div class="row"><select id="cmn"><option value="1">1 min</option><option value="3">3 min</option><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select><select id="cin"><option value="0">+0 s</option><option value="2">+2 s</option><option value="3">+3 s</option><option value="5">+5 s</option><option value="10">+10 s</option></select><select id="cly"><option value="tb">Top / bottom</option><option value="lr">Left / right</option><option value="lu">Left / right (upright)</option></select><button id="cpa">Pause</button><button id="crs">Reset</button></div>
+<div id="cb" class="cb tb"><button class="cp" id="cp1"></button><button class="cp" id="cp0"></button></div><div class="mu" id="cms"></div></div></div></section>
+
+<section id="calendar"><div class="card"><div class="row"><button id="pm">‹</button><b id="mt" style="flex:1;text-align:center"></b><button id="nm">›</button></div><div class="cal" id="cg"></div></div>
+<div class="card"><b id="sd"></b><div id="dl"></div><hr style="border:0;border-top:1px solid var(--bd)">
+<div class="row"><input id="et" placeholder="Title"></div><div class="row"><input id="ed" type="date"><input id="etm" type="time"></div>
+<div class="row"><input id="ep" placeholder="Place"><input id="ec" type="color" value="#2563eb" style="flex:0 0 54px;padding:2px"></div>
+<div class="row"><input id="ei" placeholder="Information"></div><button class="p" id="ea">Add plan</button></div>
+<div class="card"><b>Thailand holidays this month</b><div id="hm" class="mu"></div><div class="mu" style="margin-top:6px">Buddhist lunar holidays are listed for 2026 only; fixed-date holidays show every year. Check the official Thai government announcement for substitution days.</div></div></section>
+
+<section id="weather"><div class="row"><input id="wwq" list="wcl" placeholder="Search a city, e.g. Paris" autocomplete="off"><button class="p" id="wwa">Add</button><button id="loc" aria-label="My location">📍</button><button id="wwr" aria-label="Refresh">↻</button></div><div class="mu" id="wws">Found by Claude searching the web; double-check anything important.</div>
+<div class="wxhero"><div><div style="font-size:1.4rem" id="wxc"></div><div class="wxt" id="wxt">--°</div><div id="wxd" style="margin-top:4px"></div><div class="mu" id="wxh" style="margin-top:10px"></div></div><div class="wxi" id="wxi">🌡️</div></div>
+<div class="g"><div class="mu" id="wxs"></div><div class="hrs" id="wxhr"></div></div>
+<div class="g"><div class="mu">Air quality</div><div style="font-size:1.2rem;margin-top:4px" id="wxaq">--</div><div class="bar"><i id="wxab" style="width:0"></i></div></div>
+<div class="g" id="wxdy"></div>
+<div class="gr" id="wxg"></div>
+<div class="g"><div id="wxsun"></div></div>
+<div class="g" id="wxmn"></div>
+<div class="g" id="wxex"></div>
+<div class="g"><b>Your cities</b><button id="wwall" style="float:right">Refresh all</button><div id="wwl" style="clear:both"></div></div>
+<div class="mu" id="wxu" style="text-align:center"></div></section>
+
+<section id="calc"><div class="tabs" data-tabs><button data-t="k1">Simple</button><button data-t="k2">Scientific</button><button data-t="k3">Graphing</button><button data-t="k4">Construction</button></div>
+<div class="pane" id="k1"><div class="card"><input class="disp" id="d1" inputmode="none"><div class="keys" id="kk1"></div></div></div>
+<div class="pane" id="k2"><div class="card"><div class="row"><label><input type="checkbox" id="deg" checked style="flex:0"> Degrees</label></div><input class="disp" id="d2" inputmode="none"><div class="keys" id="kk2"></div></div></div>
+<div class="pane" id="k3"><div class="card"><div class="row"><span>y =</span><input id="fx" value="sin(x)"></div><div class="row"><input id="x0" type="number" value="-10"><input id="x1" type="number" value="10"><input id="y0" type="number" value="-5"><input id="y1" type="number" value="5"></div><div class="mu">x min, x max, y min, y max</div><button class="p" id="plot" style="margin:8px 0">Plot</button><canvas id="cv" width="640" height="420"></canvas></div></div>
+<div class="pane" id="k4"><div class="card"><select id="ct" style="width:100%"><option value="a">Area (length × width)</option><option value="c">Concrete slab volume</option><option value="p">Paint needed</option><option value="t">Tiles needed</option><option value="u">Feet/inches → metres</option></select><div id="cf"></div><div class="big" style="font-size:1.6rem" id="cr"></div></div></div></section>
+
+<section id="news"><div class="card"><div class="row"><select id="nc"></select></div><div class="row"><button class="p" id="nbtn">Load headlines</button></div><div class="mu" id="nst">Found by Claude searching the web; double-check anything important.</div><div id="nl"></div></div></section>
+
+<section id="sports"><div class="row"><select id="slg"><option>Premier League</option><option>La Liga</option><option>Serie A</option><option>Bundesliga</option><option>Ligue 1</option><option>Champions League</option></select><button class="p" id="sgo">Refresh</button></div><div class="mu" id="sst">Found by Claude searching the web; double-check anything important.</div>
+<div class="tabs" data-tabs style="margin-top:12px"><button data-t="sp1">Matches</button><button data-t="sp2">Table</button></div>
+<div class="pane" id="sp1"><h3 class="sh">⚽ Upcoming matches</h3><div id="sfx"></div><h3 class="sh">Results <span class="mu" style="font-weight:400;font-size:.8rem">· tap a match for stats, moments and lineups</span></h3><div id="srs"></div></div>
+<div class="pane" id="sp2"><div id="stb"></div></div></section>
+
+<section id="board"><div class="card"><div class="row"><select id="bsp"><option value="custom">Custom scoreboard</option><optgroup label="Sports"><option value="basketball">Basketball</option><option value="soccer">Football (soccer)</option><option value="hockey">Ice hockey</option><option value="amfoot">American football</option><option value="volley">Volleyball</option><option value="badm">Badminton</option><option value="tt">Table tennis</option><option value="pickle">Pickleball</option><option value="tennis">Tennis</option></optgroup></select></div><div class="mu" id="bru"></div>
+<div id="bcf"><div class="row"><label><input type="checkbox" id="btm" style="flex:0"> Timer</label><select id="bdir"><option value="down">Count down</option><option value="up">Count up</option></select><input id="bmin" type="number" min="1" value="10" style="max-width:80px" aria-label="Minutes"><span class="mu">min</span></div>
+<div class="row"><label><input type="checkbox" id="bse" style="flex:0"> Sets / games</label><select id="bbest"><option value="1">Single</option><option value="3">Best of 3</option><option value="5">Best of 5</option><option value="7">Best of 7</option></select><input id="bto" type="number" min="0" value="0" style="max-width:80px" aria-label="Points to win a set"><span class="mu">pts (0 = end manually)</span><label><input type="checkbox" id="bby2" style="flex:0"> win by 2</label></div></div>
+<div id="btc" hidden><div class="row"><select id="tbest"><option value="3">Best of 3 sets</option><option value="5">Best of 5 sets</option></select><select id="tfin"><option value="tb7">Final set: tiebreak to 7</option><option value="adv">Final set: advantage</option><option value="stb10">Final set: match tiebreak to 10</option></select><label><input type="checkbox" id="tnoad" style="flex:0"> No-ad</label></div></div>
+<div class="row"><select id="bst"></select><select id="bly"><option value="row">Side by side</option><option value="col">Stacked</option></select></div>
+<div class="row"><button class="p" id="bad">+ Team</button><button id="bes">End set</button><button id="bun">Undo</button><button id="brs">Reset</button></div></div>
+<div class="card" id="btp"><div class="mu" id="btl" style="text-align:center"></div><div class="btt" id="btt">00:00</div><div class="row" style="justify-content:center"><button class="p" id="bts">Start</button><button id="btr">Reset clock</button><button id="btn">Next period</button></div></div>
+<div id="bwin"></div><div id="bd"></div><div class="mu" id="bhs" style="margin-top:8px"></div></section>
+<section id="random"><div class="tabs" data-tabs><button data-t="r1">Number</button><button data-t="r2">Dice</button><button data-t="r3">Wheel</button></div>
+<div class="pane" id="r1"><div class="card"><div class="row"><input id="rmin" type="number" value="1" aria-label="Minimum"><input id="rmax" type="number" value="100" aria-label="Maximum"></div><div class="mu">Minimum and maximum (both included)</div><div class="row"><input id="rcnt" type="number" min="1" max="50" value="1" aria-label="How many"><label><input type="checkbox" id="runi" style="flex:0"> No repeats</label></div><button class="p" id="rgo" style="width:100%;margin-top:8px">Generate</button><div class="big" id="rres" style="min-height:1.2em;word-break:break-word"></div><div class="mu" id="rhist"></div></div></div>
+<div class="pane" id="r2"><div class="card"><div class="row"><select id="dn" aria-label="Number of dice"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><select id="ds" aria-label="Sides"><option value="4">d4</option><option value="6" selected>d6</option><option value="8">d8</option><option value="10">d10</option><option value="12">d12</option><option value="20">d20</option><option value="100">d100</option></select></div><button class="p" id="dgo" style="width:100%;margin-top:8px">Roll</button><div id="dres" style="text-align:center;margin-top:10px"></div><div class="big" id="dsum"></div></div></div>
+<div class="pane" id="r3"><div class="card"><canvas id="wv" width="360" height="360" style="max-width:360px;display:block;margin:0 auto;border:0;background:transparent"></canvas><div class="big" id="wrs" style="font-size:1.8rem;min-height:1.3em"></div><button class="p" id="wsp" style="width:100%">Spin</button><label class="mu" style="display:block;margin:8px 0"><input type="checkbox" id="wrm" style="flex:0"> Remove the winner after each spin</label><textarea id="wo" placeholder="One option per line"></textarea></div></div></section>
+<section id="notes"><div class="tabs" data-tabs><button data-t="n1">Notes</button><button data-t="n2">To-do</button></div>
+<div class="pane" id="n1"><div class="card"><div class="row"><input id="nt" placeholder="Title"></div><textarea id="nb" placeholder="Write a note…"></textarea><button class="p" id="na" style="margin-top:8px">Save note</button></div><div id="nlist"></div></div>
+<div class="pane" id="n2"><div class="card"><div class="row"><input id="td" placeholder="New task"><button class="p" id="ta" style="flex:0">Add</button></div><div id="tl"></div></div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+// menu + routing
+const S=[['home','🏠 Home'],['clock','🕒 Clock'],['calendar','📅 Calendar'],['weather','⛅ Weather'],['calc','🧮 Calculator'],['news','📰 News'],['sports','🏆 Sports scores'],['board','🏅 Scoreboard'],['random','🎲 Randomizer'],['notes','📝 Notes & to-do']];
+$('#nav').innerHTML=S.map(s=>`<a href="#${s[0]}" data-s="${s[0]}">${s[1]}</a>`).join('');
+
+function route(){const h=(location.hash||'#home').slice(1),id=S.some(s=>s[0]===h)?h:'home';
+$$('section').forEach(e=>e.classList.toggle('on',e.id===id));$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.s===id));
+$('#ttl').textContent=S.find(s=>s[0]===id)[1];document.body.dataset.p=id;const an=$('nav a.on');an&&an.scrollIntoView({inline:'center',block:'nearest'});if(id==='calendar')renderCal();if(id==='home')rhome()}
+addEventListener('hashchange',route);
+$('#th').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'};
+$$('[data-tabs]').forEach(t=>{const bs=[...t.querySelectorAll('button')],go=id=>{bs.forEach(b=>b.classList.toggle('on',b.dataset.t===id));bs.forEach(b=>$('#'+b.dataset.t).classList.toggle('on',b.dataset.t===id))};bs.forEach(b=>b.onclick=()=>go(b.dataset.t));go(bs[0].dataset.t)});
+// clock
+const zones=['Asia/Bangkok','Europe/London','America/New_York','America/Los_Angeles','Europe/Paris','Asia/Tokyo','Asia/Dubai','Asia/Kolkata','Asia/Singapore','Australia/Sydney','Africa/Cairo','America/Sao_Paulo','Pacific/Auckland'];
+let wz=ld('wz',['Asia/Bangkok','Europe/London','America/New_York','Asia/Tokyo']);
+const IZ=Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):zones,cap=t=>t.replace(/\b\w/g,c=>c.toUpperCase()),lab=z=>z.split('/').pop().replace(/_/g,' ');
+const ALI={mumbai:'Asia/Kolkata',delhi:'Asia/Kolkata','new delhi':'Asia/Kolkata',bangalore:'Asia/Kolkata',beijing:'Asia/Shanghai',shenzhen:'Asia/Shanghai',guangzhou:'Asia/Shanghai',phuket:'Asia/Bangkok','chiang mai':'Asia/Bangkok',pattaya:'Asia/Bangkok',hanoi:'Asia/Ho_Chi_Minh',washington:'America/New_York',boston:'America/New_York',miami:'America/New_York','san francisco':'America/Los_Angeles','las vegas':'America/Los_Angeles',seattle:'America/Los_Angeles',houston:'America/Chicago',dallas:'America/Chicago',munich:'Europe/Berlin',frankfurt:'Europe/Berlin',barcelona:'Europe/Madrid',milan:'Europe/Rome',manchester:'Europe/London',liverpool:'Europe/London',edinburgh:'Europe/London',osaka:'Asia/Tokyo',kyoto:'Asia/Tokyo',busan:'Asia/Seoul','abu dhabi':'Asia/Dubai',montreal:'America/Toronto'};
+$('#wcl').innerHTML=[...new Set([...IZ.map(lab),...Object.keys(ALI).map(cap)])].sort().map(c=>`<option value="${c}">`).join('');
+function findZ(q){q=q.toLowerCase().trim();if(ALI[q])return[ALI[q],cap(q)];const L=x=>lab(x).toLowerCase(),z=IZ.find(x=>L(x)===q)||IZ.find(x=>L(x).startsWith(q))||IZ.find(x=>x.toLowerCase().includes(q.replace(/ /g,'_')));return z?[z,lab(z)]:null}
+function rwl(){$('#wl').innerHTML=wz.map((e,i)=>{const[z,l]=e.split('|');return `<div class="wc" style="align-items:center;gap:10px"><span style="flex:1">${esc(l||lab(z))}<br><span class="mu" data-wd="${i}"></span></span><b data-wt="${i}"></b><span data-wa="${i}"></span><button class="del" data-wr="${i}" aria-label="Remove">✕</button></div>`}).join('')||'<div class="mu">No cities yet.</div>'}
+$('#wl').onclick=e=>{const b=e.target.closest('[data-wr]');if(b){wz.splice(+b.dataset.wr,1);sv('wz',wz);rwl();tick()}};
+async function addCity(){const q=$('#wq').value.trim(),m=$('#wm');if(!q)return;let r=findZ(q);
+if(!r){const j=await ask(`What is the IANA time zone of the city or place “${q}”? Reply with ONLY a JSON array containing one string, like ["Asia/Bangkok"].`,{},m);if(j&&typeof j[0]==='string'){try{new Intl.DateTimeFormat([], {timeZone:j[0]});r=[j[0],cap(q)]}catch(e){}}}
+if(!r){m.textContent='Couldn’t find “'+q+'”. Try a larger nearby city.';return}
+const e=r[0]+'|'+r[1];if(!wz.includes(e)){wz.push(e);sv('wz',wz);rwl();tick()}$('#wq').value='';m.textContent='Added '+r[1]+'.'}
+$('#wa').onclick=addCity;$('#wq').onkeydown=e=>{if(e.key==='Enter')addCity()};rwl();
+function analog(n,tz,sz){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:tz||undefined,hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(n).forEach(x=>p[x.type]=+x.value);
+const s=p.second,m=p.minute+s/60,h=(p.hour%12)+m/60,R=Math.PI/180,hand=(a,l,w,c)=>`<line x1="50" y1="50" x2="${50+l*Math.sin(a*R)}" y2="${50-l*Math.cos(a*R)}" stroke-width="${w}" stroke-linecap="round" class="${c}"/>`;
+let t='';for(let i=0;i<12;i++){const a=i*30*R,l=i%3?3:6;t+=`<line x1="${50+(45-l)*Math.sin(a)}" y1="${50-(45-l)*Math.cos(a)}" x2="${50+45*Math.sin(a)}" y2="${50-45*Math.cos(a)}" stroke-width="${i%3?1:2}" class="ak"/>`}
+const nums=sz>100?[[12,0],[3,90],[6,180],[9,270]].map(([q,a])=>`<text x="${50+34*Math.sin(a*R)}" y="${50-34*Math.cos(a*R)+3.5}" text-anchor="middle" font-size="10" class="at">${q}</text>`).join(''):'';
+return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" role="img" aria-label="Analog clock"><circle cx="50" cy="50" r="48" class="af"/>${t}${nums}${hand(h*30,24,4,'ak')}${hand(m*6,35,2.6,'ak')}${hand(s*6,39,1,'as')}<circle cx="50" cy="50" r="2.5" class="as2"/></svg>`}
+function tick(){const n=new Date();$('#now').textContent=n.toLocaleTimeString();$('#hc').textContent=$('#now').textContent;$('#hd').textContent=n.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});$('#dt').textContent=n.toLocaleDateString([], {weekday:'long',year:'numeric',month:'long',day:'numeric'})+' · '+Intl.DateTimeFormat().resolvedOptions().timeZone;
+wz.forEach((e,i)=>{const z=e.split('|')[0],d=$('[data-wd="'+i+'"]');if(!d)return;d.textContent=n.toLocaleDateString([], {timeZone:z,weekday:'short',day:'numeric',month:'short'});$('[data-wt="'+i+'"]').textContent=n.toLocaleTimeString([], {timeZone:z});$('[data-wa="'+i+'"]').innerHTML=analog(n,z,64)});
+$('#an').innerHTML=analog(n,null,230);if(!document.hidden)drawTimer()}
+setInterval(tick,1000);
+let ch={};
+const cfmt=ms=>ms<20000?(Math.max(0,ms)/1000).toFixed(1):p2(Math.floor(Math.ceil(ms/1000)/60))+':'+p2(Math.ceil(ms/1000)%60);
+function cdraw(){const now=performance.now();[0,1].forEach(i=>{let ms=ch.t[i];if(ch.run&&ch.turn===i)ms-=now-ch.last;const b=$('#cp'+i);const r=Math.max(ms,0);b.innerHTML=`<span class="ci">${face(84,{arc:r/(ch.m||1),hands:[[r/3600000*360,26,3,'ak'],[r%60000/60000*360,40,1,'as']]})}<span><span style="display:block;font-size:.9rem;font-weight:500;opacity:.8">${i?'Black':'White'}</span>${cfmt(ms)}</span></span>`;b.classList.toggle('on',ch.run&&ch.turn===i);b.classList.toggle('lost',ms<=0)})}
+setInterval(()=>{if(ch.run){const i=ch.turn;if(ch.t[i]-(performance.now()-ch.last)<=0){ch.t[i]=0;ch.run=false;$('#cpa').textContent='Pause';$('#cms').textContent=(i?'Black':'White')+' ran out of time.';beep()}}cdraw()},100);
+function cset(){const m=+$('#cmn').value*60000;ch={m,t:[m,m],turn:-1,last:0,run:false,inc:+$('#cin').value*1000};$('#cpa').textContent='Pause';$('#cms').textContent='Tap a side to start that player’s clock, then tap your own side after each move.';cdraw()}
+$('#cmn').onchange=$('#cin').onchange=$('#crs').onclick=cset;
+function ctap(i){if(ch.t[0]<=0||ch.t[1]<=0)return;const now=performance.now();
+if(ch.turn===-1){ch.turn=i;ch.run=true;ch.last=now;$('#cms').textContent='Game on.';return}
+if(!ch.run||ch.turn!==i)return;ch.t[i]=ch.t[i]-(now-ch.last)+ch.inc;ch.turn=1-i;ch.last=now;cdraw()}
+$('#cp0').onclick=()=>ctap(0);$('#cp1').onclick=()=>ctap(1);
+$('#cpa').onclick=()=>{if(ch.turn===-1||ch.t[0]<=0||ch.t[1]<=0)return;const now=performance.now();if(ch.run){ch.t[ch.turn]-=now-ch.last;ch.run=false;$('#cpa').textContent='Resume'}else{ch.run=true;ch.last=now;$('#cpa').textContent='Pause'}cdraw()};
+$('#cly').value=ld('cly','tb');$('#cb').className='cb '+$('#cly').value;$('#cly').onchange=()=>{sv('cly',$('#cly').value);$('#cb').className='cb '+$('#cly').value};
+cset();
+// stopwatch
+let sr=false,s0=0,se=0,lp=[];const fm=ms=>p2(Math.floor(ms/60000))+':'+p2(Math.floor(ms/1000)%60)+'.'+p2(Math.floor(ms/10)%100);
+setInterval(()=>{if(sr){$('#sw').textContent=fm(se+performance.now()-s0);swf()}},40);
+$('#s1').onclick=()=>{if(sr){se+=performance.now()-s0;sr=false;$('#s1').textContent='Start'}else{s0=performance.now();sr=true;$('#s1').textContent='Stop'}swf()};
+$('#s2').onclick=()=>{if(sr){lp.push(fm(se+performance.now()-s0));$('#laps').innerHTML=lp.map((l,i)=>`Lap ${i+1}: ${l}`).reverse().join('<br>')}};
+$('#s3').onclick=()=>{sr=false;se=0;lp=[];$('#sw').textContent='00:00.00';swf();$('#laps').innerHTML='';$('#s1').textContent='Start'};
+// timer
+let tEnd=0,tLeft=null,tRun=false;
+function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.start();setTimeout(()=>o.stop(),900)}catch(e){}}
+function drawTimer(){drawTimer0();tmf()}
+function drawTimer0(){if(tRun){tLeft=Math.max(0,tEnd-Date.now());if(tLeft===0){tRun=false;$('#t1').textContent='Start';beep();$('#tm').textContent='Time’s up!';return}}
+if(tLeft!==null){const s=Math.ceil(tLeft/1000);$('#tm').textContent=p2(Math.floor(s/60))+':'+p2(s%60)}}
+setInterval(()=>{if(tRun)drawTimer()},200);
+$('#t1').onclick=()=>{if(tRun){tRun=false;$('#t1').textContent='Resume';return}
+if(tLeft===null||tLeft===0)tLeft=((+$('#tmin').value||0)*60+(+$('#tsec').value||0))*1000;tEnd=Date.now()+tLeft;tRun=true;$('#t1').textContent='Pause';tmf()};
+$('#t2').onclick=()=>{tRun=false;tLeft=null;$('#t1').textContent='Start';const s=(+$('#tmin').value||0)*60+(+$('#tsec').value||0);$('#tm').textContent=p2(Math.floor(s/60))+':'+p2(s%60);tmf()};
+function face(sz,o){const R=Math.PI/180,pt=(a,r)=>[50+r*Math.sin(a*R),50-r*Math.cos(a*R)];let t='';
+for(let i=0;i<60;i++){const big=i%5===0,[x1,y1]=pt(i*6,big?38:42),[x2,y2]=pt(i*6,45);t+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${big?1.6:.6}" class="ak"/>`}
+const L=(o.labels||[]).map(([l,a])=>{const[x,y]=pt(a,30);return `<text x="${x}" y="${y+3.2}" text-anchor="middle" font-size="9" class="at">${l}</text>`}).join('');
+let arc='';if(o.arc!==undefined){const f=Math.min(Math.max(o.arc,0),1);if(f>=.999)arc='<circle cx="50" cy="50" r="22" fill="none" stroke-width="8" class="aa" opacity=".35"/>';else if(f>0){const[x,y]=pt(f*360,22);arc=`<path d="M50 28 A22 22 0 ${f>.5?1:0} 1 ${x} ${y}" fill="none" stroke-width="8" class="aa" opacity=".35"/>`}}
+const H=(o.hands||[]).map(([a,l,w,c])=>{const[x,y]=pt(a,l);return `<line x1="50" y1="50" x2="${x}" y2="${y}" stroke-width="${w}" stroke-linecap="round" class="${c}"/>`}).join('');
+return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" role="img" aria-label="Analog dial"><circle cx="50" cy="50" r="48" class="af"/>${t}${L}${arc}${H}<circle cx="50" cy="50" r="2.5" class="as2"/></svg>`}
+const DL=[['60',0],['15',90],['30',180],['45',270]];
+function swf(){const ms=sr?se+performance.now()-s0:se;$('#swf').innerHTML=face(220,{labels:DL,hands:[[ms/3600000%1*360,22,3,'ak'],[ms%60000/60000*360,40,1,'as']]})}
+function tmf(){const left=tLeft!==null?tLeft:((+$('#tmin').value||0)*60+(+$('#tsec').value||0))*1000,f=Math.min(left/3600000,1);$('#tmf').innerHTML=face(220,{labels:DL,arc:f,hands:[[f*360,28,3,'ak'],[left%60000/60000*360,40,1,'as']]})}
+$('#tmin').oninput=$('#tsec').oninput=tmf;swf();tmf();
+// calendar
+function hol(y){const f=[[1,1,'New Year’s Day'],[4,6,'Chakri Day'],[4,13,'Songkran'],[4,14,'Songkran'],[4,15,'Songkran'],[5,1,'National Labour Day'],[5,4,'Coronation Day'],[6,3,'Queen Suthida’s Birthday'],[7,28,'King’s Birthday'],[8,12,'Mother’s Day'],[10,13,'King Bhumibol Memorial Day'],[10,23,'Chulalongkorn Day'],[12,5,'Father’s Day'],[12,10,'Constitution Day'],[12,31,'New Year’s Eve']];
+if(y===2026)f.push([3,3,'Makha Bucha'],[5,31,'Visakha Bucha'],[7,29,'Asahna Bucha'],[7,30,'Khao Phansa Day']);return f.map(h=>[y+'-'+p2(h[0])+'-'+p2(h[1]),h[2]])}
+let cy=new Date().getFullYear(),cm=new Date().getMonth(),sel=ymd(new Date()),evs=ld('evs',[]);
+$('#pm').onclick=()=>{if(--cm<0){cm=11;cy--}renderCal()};$('#nm').onclick=()=>{if(++cm>11){cm=0;cy++}renderCal()};
+function renderCal(){const H=Object.fromEntries(hol(cy)),first=new Date(cy,cm,1).getDay(),n=new Date(cy,cm+1,0).getDate(),t=ymd(new Date());
+$('#mt').textContent=new Date(cy,cm,1).toLocaleDateString([], {month:'long',year:'numeric'});
+let h=['S','M','T','W','T','F','S'].map(d=>`<div class="h">${d}</div>`).join('')+'<div class="h"></div>'.repeat(first);
+for(let d=1;d<=n;d++){const k=cy+'-'+p2(cm+1)+'-'+p2(d);h+=`<div data-d="${k}" class="${k===sel?'sel ':''}${k===t?'td':''}"><span class="${H[k]?'hol':''}">${d}</span>${H[k]?'<span class="dot" style="background:var(--hol)">'+esc(H[k])+'</span>':''}${evs.filter(e=>e.d===k).map(e=>`<span class="dot" style="background:${e.c}">${esc(e.t)}</span>`).join('')}</div>`}
+$('#cg').innerHTML=h;$$('#cg [data-d]').forEach(e=>e.onclick=()=>{sel=e.dataset.d;$('#ed').value=sel;renderCal()});
+$('#sd').textContent=new Date(sel+'T00:00').toLocaleDateString([], {weekday:'long',day:'numeric',month:'long',year:'numeric'});if(!$('#ed').value)$('#ed').value=sel;
+const day=evs.map((e,i)=>[e,i]).filter(x=>x[0].d===sel).sort((a,b)=>(a[0].tm||'').localeCompare(b[0].tm||''));
+$('#dl').innerHTML=(H[sel]?`<div class="ev hol" style="border-color:var(--hol)">🇹🇭 ${esc(H[sel])}</div>`:'')+(day.map(([e,i])=>`<div class="ev" style="border-color:${e.c}"><button class="del" data-x="${i}">✕</button><b>${esc(e.t)}</b> ${e.tm?'· '+e.tm:''}${e.p?'<br>📍 '+esc(e.p):''}${e.i?'<br><span class="mu">'+esc(e.i)+'</span>':''}</div>`).join('')||'<div class="mu">No plans.</div>');
+$$('[data-x]').forEach(b=>b.onclick=()=>{evs.splice(+b.dataset.x,1);sv('evs',evs);renderCal()});
+$('#hm').innerHTML=Object.entries(H).filter(([k])=>+k.slice(5,7)===cm+1).map(([k,v])=>k.slice(8)+' – '+esc(v)).join('<br>')||'None this month.'}
+$('#ea').onclick=()=>{const t=$('#et').value.trim();if(!t)return;evs.push({t,d:$('#ed').value||sel,tm:$('#etm').value,p:$('#ep').value,i:$('#ei').value,c:$('#ec').value});sv('evs',evs);sel=$('#ed').value||sel;['et','etm','ep','ei'].forEach(i=>$('#'+i).value='');renderCal()};
+// weather
+const MY='📍 My location',n0=x=>x==null||isNaN(x)?'--':Math.round(x);let wcs=ld('wcs',['Bangkok','London','New York','Tokyo']),wd=ld('wdat',{}),wsel=ld('wsel',wcs[0]||MY);
+const wq=l=>`Search the web for the current weather in ${l}. Reply with ONLY a JSON array with one object per place, in the same order: {"city":string,"temp_c":number,"condition":string (2-3 words like "Partly cloudy"),"high_c":number,"low_c":number,"humidity":number}.`;
+const dq=w=>`Search the web for the weather ${w.a?`at latitude ${w.a}, longitude ${w.b}`:`in ${w.c}`} right now (today is ${new Date().toDateString()}). Reply with ONLY a JSON array containing ONE object, metric units, with keys: city, temp_c, condition (2-3 words), high_c, low_c, feels_c, humidity (percent), dew_c, wind_kmh, wind_dir (like "NW"), visibility_km, pressure_mb, uv (a word like "Low"), aqi (number), aqi_label (like "Moderate"), summary (one sentence), sunrise (like "6:36 AM"), sunset, moonrise, moonset, moon_phase (like "Waxing gibbous"), pollen, running, driving (each a short word like "None" or "Poor"), hours (array of 8 objects for the next 8 hours: t like "8 AM", temp_c, rain (percent), cond), days (array of 7 objects starting today: d like "Today" or "Monday", rain (percent), cond, high_c, low_c). Use null for anything you can't find.`;
+const tmin=t=>{const m=/(\d+):(\d+)\s*([AP])/i.exec(t||'');return m?(+m[1]%12+(/p/i.test(m[3])?12:0))*60+ +m[2]:null};
+const moonE=p=>/new/i.test(p)?'🌑':/full/i.test(p)?'🌕':/waxing crescent/i.test(p)?'🌒':/first/i.test(p)?'🌓':/waxing/i.test(p)?'🌔':/waning gibbous/i.test(p)?'🌖':/last|third/i.test(p)?'🌗':/waning/i.test(p)?'🌘':'🌙';
+function rwx(){const c=wsel,w=wd[c]||{},R=(id,h)=>{$(id).innerHTML=h},row=(a,b)=>`<div class="wc" style="padding:7px 0"><span>${a}</span><b>${esc(b==null?'--':b)}</b></div>`;
+$('#wxc').textContent=c;$('#wxt').textContent=n0(w.temp_c)+'°';$('#wxd').textContent=w.condition||'Press ↻ to load';$('#wxi').textContent=w.condition?wicon(w.condition):'🌡️';
+$('#wxh').textContent=w.high_c!=null?`${n0(w.high_c)}° / ${n0(w.low_c)}°  Feels like ${n0(w.feels_c)}°`:'';
+$('#wxs').textContent=w.summary||'Hourly forecast';
+R('#wxhr',(w.hours||[]).map(h=>`<div class="hc"><span class="mu">${esc(h.t||'')}</span><span style="font-size:1.4rem">${wicon(h.cond||'')}</span><b>${n0(h.temp_c)}°</b><span class="mu">💧${n0(h.rain)}%</span></div>`).join('')||'<div class="mu">No hourly data yet.</div>');
+const aq=+w.aqi,col=aq<=50?'#4ade80':aq<=100?'#facc15':aq<=150?'#fb923c':aq<=200?'#f87171':'#c084fc';
+$('#wxaq').textContent=w.aqi!=null?`${w.aqi_label||''} (${aq})`:'--';$('#wxab').style.cssText=`width:${Math.min(aq/300,1)*100||0}%;background:${col}`;
+R('#wxdy',(w.days||[]).map(d=>`<div class="dr"><span>${esc(d.d||'')}</span><span class="mu">💧${n0(d.rain)}%</span><span>${wicon(d.cond||'')}</span><span class="tp">${n0(d.high_c)}° <span class="mu">${n0(d.low_c)}°</span></span></div>`).join('')||'<div class="mu">No daily forecast yet.</div>');
+R('#wxg',[['☀️','UV index',w.uv],['💧','Humidity',w.humidity!=null?n0(w.humidity)+'%':null],['🌡️','Dew point',w.dew_c!=null?n0(w.dew_c)+'°':null],['💨','Wind',w.wind_kmh!=null?`${w.wind_dir||''} ${n0(w.wind_kmh)} km/h`:null],['👁️','Visibility',w.visibility_km!=null?(+w.visibility_km).toFixed(1)+' km':null],['⏲️','Pressure',w.pressure_mb!=null?n0(w.pressure_mb)+' mb':null]].map(x=>`<div class="g"><span class="mu">${x[0]} ${x[1]}</span><b>${esc(x[2]==null?'--':x[2])}</b></div>`).join(''));
+const sr=tmin(w.sunrise),ss=tmin(w.sunset);let f=null;if(sr!=null&&ss!=null){const z=c===MY?null:findZ(c),pp={};new Intl.DateTimeFormat('en-GB',{timeZone:z?z[0]:undefined,hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>pp[x.type]=+x.value);f=(pp.hour*60+pp.minute-sr)/(ss-sr)}
+
+R('#wxsun',`<svg viewBox="0 0 200 100" style="width:100%;max-width:280px;display:block;margin:0 auto"><path d="M20 90 A80 80 0 0 1 180 90" fill="none" stroke="rgba(255,255,255,.7)"/><line x1="10" y1="90" x2="190" y2="90" stroke="rgba(255,255,255,.5)"/>${f!==null&&f>=0&&f<=1?`<circle cx="${100-80*Math.cos(Math.PI*f)}" cy="${90-80*Math.sin(Math.PI*f)}" r="7" fill="#fbbf24"/>`:''}</svg><div class="row" style="justify-content:space-around;text-align:center"><div><div class="mu">Sunrise</div><b style="font-size:1.2rem">${esc(w.sunrise||'--')}</b></div><div><div class="mu">Sunset</div><b style="font-size:1.2rem">${esc(w.sunset||'--')}</b></div></div>`);
+R('#wxmn',`<div class="row" style="justify-content:space-around;text-align:center"><div><div class="mu">Moonrise</div><b>${esc(w.moonrise||'--')}</b></div><div style="font-size:2.8rem">${moonE(w.moon_phase||'')}</div><div><div class="mu">Moonset</div><b>${esc(w.moonset||'--')}</b></div></div><div class="mu" style="text-align:center">${esc(w.moon_phase||'')}</div>`);
+R('#wxex',row('🌼 Pollen',w.pollen)+row('🏃 Running',w.running)+row('🚗 Driving difficulty',w.driving));
+$('#wxu').textContent=w.t?'Updated '+new Date(w.t).toLocaleString([], {month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):''}
+function rww(){const n=new Date(),rows=(wd[MY]?[MY]:[]).concat(wcs);$('#wwl').innerHTML=rows.map(c=>{const w=wd[c],z=c===MY?null:findZ(c),tm=z?' · '+n.toLocaleTimeString([], {timeZone:z[0],hour:'2-digit',minute:'2-digit'}):'';
+return `<div class="wc" data-ws="${esc(c)}" style="align-items:center;gap:12px;${c===wsel?'background:rgba(255,255,255,.12);':''}"><span style="font-size:2rem">${w?wicon(w.condition||''):'🌡️'}</span><span style="flex:1"><b>${esc(c)}</b><span class="mu">${tm}</span><br><span class="mu">${w?esc(w.condition||'')+' · '+n0(w.high_c)+'° / '+n0(w.low_c)+'°':'Tap to load'}</span></span><b style="font-size:1.4rem">${w?n0(w.temp_c)+'°':'--'}</b><button class="del" data-wx="${esc(c)}" aria-label="Remove">✕</button></div>`}).join('')||'<div class="mu">No cities yet.</div>'}
+function mergeW(list,j){j.forEach((o,i)=>{const k=list.find(c=>c.toLowerCase()===String(o&&o.city||'').toLowerCase())||list[i];if(k&&o&&isFinite(o.temp_c))wd[k]=Object.assign(wd[k]||{},o,{t:Date.now()})});sv('wdat',wd);rww();rwx()}
+async function loadDetail(c,co){const j=await ask(dq(co?{a:co.a,b:co.b}:{c}),{},$('#wws'));if(j&&j[0]&&isFinite(j[0].temp_c)){j[0].t=Date.now();wd[c]=j[0];sv('wdat',wd);rww();rwx();return true}return j?false:null}
+function pick(c){wsel=c;sv('wsel',c);rww();rwx()}
+async function loadAll(){const j=await ask(wq(wcs.join(', ')),{},$('#wws'));if(j)mergeW(wcs,j)}
+async function addW(){const q=cap($('#wwq').value.trim());if(!q)return;if(wcs.some(c=>c.toLowerCase()===q.toLowerCase())){pick(wcs.find(c=>c.toLowerCase()===q.toLowerCase()));return}
+wcs.push(q);sv('wcs',wcs);$('#wwq').value='';pick(q);const ok=await loadDetail(q);
+if(ok===false){wcs=wcs.filter(c=>c!==q);sv('wcs',wcs);pick(wcs[0]||MY);$('#wws').textContent='Couldn’t find weather for “'+q+'”.'}}
+$('#wwa').onclick=addW;$('#wwr').onclick=()=>loadDetail(wsel);$('#wwall').onclick=loadAll;$('#wwq').onkeydown=e=>{if(e.key==='Enter')addW()};
+$('#wwl').onclick=e=>{const b=e.target.closest('[data-wx]');if(b){const c=b.dataset.wx;if(c===MY)delete wd[MY];else wcs=wcs.filter(x=>x!==c);sv('wcs',wcs);sv('wdat',wd);if(wsel===c)wsel=wcs[0]||MY;sv('wsel',wsel);rww();rwx();return}
+const r=e.target.closest('[data-ws]');if(r){const c=r.dataset.ws;pick(c);if(!(wd[c]&&wd[c].hours))loadDetail(c)}};
+$('#loc').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(async p=>{pick(MY);await loadDetail(MY,{a:p.coords.latitude.toFixed(3),b:p.coords.longitude.toFixed(3)})},()=>{$('#wws').textContent='Location was blocked. Search a city instead.'}):($('#wws').textContent='Location isn’t supported here.');
+// news
+const nc=[['Thailand','TH','en','th'],['Thailand (ไทย)','TH','th','th'],['United States','US','en','us'],['United Kingdom','GB','en','gb'],['Australia','AU','en','au'],['Japan','JP','ja','jp'],['India','IN','en','in'],['Singapore','SG','en','sg']];
+$('#nc').innerHTML=nc.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
+function rnOld(){const c=nc[$('#nc').value];$('#nl').innerHTML=`<a class="link" target="_blank" rel="noopener" href="https://news.google.com/home?hl=${c[2]}-${c[1]}&gl=${c[1]}&ceid=${c[1]}:${c[2]}">Top stories in ${c[0]}</a>`+(c[1]==='TH'?'<a class="link" target="_blank" rel="noopener" href="https://www.bangkokpost.com">Bangkok Post</a><a class="link" target="_blank" rel="noopener" href="https://www.nationthailand.com">The Nation Thailand</a><a class="link" target="_blank" rel="noopener" href="https://www.thaipbsworld.com">Thai PBS World</a>':'')}
+$('#nc').onchange=()=>{$('#nl').innerHTML=''};
+// sports
+const TC=[['arsenal','#EF0107'],['aston','#95BFE5'],['bournemouth','#DA291C'],['brentford','#E30613'],['brighton','#3b82d6'],['burnley','#99365f'],['chelsea','#2f66c4'],['palace','#3b6fd1'],['everton','#3b5fc0'],['fulham','#c9c9c9'],['leeds','#FFCD00'],['leicester','#3a6fd8'],['liverpool','#E0243B'],['man city','#6CABDD'],['manchester city','#6CABDD'],['man u','#DA291C'],['manchester u','#DA291C'],['newcastle','#b5b5b5'],['forest','#E23030'],['southampton','#E0343C'],['tottenham','#6b82c8'],['spurs','#6b82c8'],['sunderland','#EB172B'],['west ham','#a8405a'],['wolves','#FDB913'],['ipswich','#4b7bc8'],['hull','#F5A12D'],['coventry','#59CBE8'],['barcelona','#c0306a'],['real madrid','#e9e9e9'],['juventus','#dddddd'],['inter','#2b5fa8'],['milan','#d0202a'],['napoli','#12a0d7'],['bayern','#dc052d'],['dortmund','#FDE100'],['leverkusen','#e32221'],['paris','#2d5dab'],['psg','#2d5dab'],['marseille','#2faee0']];
+function tcol(n){n=String(n||'').toLowerCase();for(const[k,c]of TC)if(n.includes(k))return c;let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%360;return `hsl(${h},65%,62%)`}
+function abbr(n){const w=String(n||'').trim().split(/\s+/);return(w.length>1?w[0][0]+w[1].slice(0,2):w[0].slice(0,3)).toUpperCase()}
+const crest=(n,pos)=>`<span class="cr" style="background:${tcol(n)}">${esc(abbr(n))}${pos?`<i>${esc(pos)}</i>`:''}</span>`;
+function fxCard(x){const k=x.kickoff?new Date(x.kickoff):null;let w='';if(k&&!isNaN(k)){const m=Math.round((k-Date.now())/60000),d=k.toDateString()===new Date().toDateString()?'Today':k.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'});w=d+' '+k.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+(m>0?' · in '+(m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' min':'')}
+return `<div class="mc" style="--h:${tcol(x.home)};--a:${tcol(x.away)}"><div class="mt"><span class="tn r">${esc(x.home)}</span>${crest(x.home,x.home_pos)}<b class="vs">VS</b>${crest(x.away,x.away_pos)}<span class="tn">${esc(x.away)}</span></div><div class="ms">${esc(w)}${x.venue?' · '+esc(x.venue):''}</div></div>`}
+const sOpen={},sLoading={},skey=x=>[x.home,x.away,x.date].join('|'),crestS=n=>`<span class="cr s" style="background:${tcol(n)}">${esc(abbr(n))}</span>`;
+function barRows(rows){return rows.filter(r=>r&&r.home!=null&&r.away!=null).map(r=>{const a=+r.home,b=+r.away,pc=/possession/i.test(r.label),t=(a+b)||1,pa=pc?a:a/t*100,pb=pc?b:b/t*100;return `<div class="st"><b>${esc(r.home)}${pc?'%':''}</b><div class="bl"><i style="width:${pa}%;background:var(--h)"></i></div><span>${esc(r.label)}</span><div class="br"><i style="width:${pb}%;background:var(--a)"></i></div><b>${esc(r.away)}${pc?'%':''}</b></div>`}).join('')}
+function momH(d){return (d.moments||[]).map(m=>{const ic={goal:'⚽',yellow:'🟨',red:'🟥',sub:'🔁'}[m.type]||'•';return m.team==='away'?`<div class="ge a"><span>${esc(m.text)}</span><span>${ic}</span><small>${esc(m.min)}</small></div>`:`<div class="ge"><small>${esc(m.min)}</small><span>${ic}</span><span>${esc(m.text)}</span></div>`}).join('')}
+function lineH(d,x){const side=(t,n,c)=>{const l=(d.lineups||{})[t]||{};return `<div><div style="margin-bottom:6px;font-weight:700;color:${c}">${esc(n)}${l.formation?' <span class="mu">'+esc(l.formation)+'</span>':''}</div>${(l.players||[]).map(p=>`<div class="pl"><b>${esc(p.no==null?'':p.no)}</b> ${esc(p.name)} <small>${esc(p.pos||'')}</small></div>`).join('')||'<div class="mu">Not available</div>'}${(l.subs||[]).length?`<div class="mu" style="margin-top:8px">Subs: ${l.subs.map(esc).join(', ')}</div>`:''}</div>`};
+return `<div class="lu">${side('home',x.home,'var(--h)')}${side('away',x.away,'var(--a)')}</div>`}
+function detHtml(x,k){const d=ld('c_spd_'+k,null),t=sOpen[k]||0,tabs=['Stats','Moments','Lineups'].map((l,i)=>`<button data-mt="${i}" data-k="${esc(k)}" class="${i===t?'on':''}">${l}</button>`).join('');
+const body=!d?`<div class="mu" style="text-align:center;padding:12px">${sLoading[k]?'Loading match details…':'Details unavailable right now. Close and open the match to try again.'}</div>`:(t===0?barRows(d.stats||[]):t===1?momH(d):lineH(d,x))||'<div class="mu" style="text-align:center;padding:10px">Nothing found for this match.</div>';
+return `<div class="md"><div class="mtabs">${tabs}</div>${body}</div>`}
+function rsCard(x,lg){const k=skey(x),o=sOpen[k]!==undefined;
+return `<div class="mc" data-mk="${esc(k)}" style="--h:${tcol(x.home)};--a:${tcol(x.away)}"><div class="mh"><div class="mt"><span class="tn r">${esc(x.home)}</span>${crest(x.home,x.home_pos)}<b class="sc2">${esc(x.hs)} - ${esc(x['as'])}</b>${crest(x.away,x.away_pos)}<span class="tn">${esc(x.away)}</span></div><div class="ms">Full time${x.ht?' (HT '+esc(x.ht)+')':''} · ${esc(lg)}${x.date?' · '+esc(x.date):''} · ${o?'▲ Hide':'▼ Details'}</div></div>${o?detHtml(x,k):''}</div>`}
+function tbRender(){const lg=$('#slg').value,t=ld('c_spt_'+lg,null);if(!t){$('#stb').innerHTML='<div class="mu">Press Refresh to load the table.</div>';return}
+const n=t.length,zone=lg!=='Champions League'&&n>=16;
+$('#stb').innerHTML='<div class="tr th"><span>#</span><span>Team</span><span>P</span><span>W</span><span>D</span><span>L</span><span>GD</span><span>Pts</span></div>'+t.map(r=>{const gd=r.gf!=null&&r.ga!=null?r.gf-r.ga:null,z=zone?(r.pos<=4?' z1':r.pos>n-3?' z3':''):'';
+return `<div class="tr${z}"><span>${esc(r.pos)}</span><span class="tm2">${crestS(r.team)}${esc(r.team)}</span><span>${n0(r.p)}</span><span>${n0(r.w)}</span><span>${n0(r.d)}</span><span>${n0(r.l)}</span><span>${gd==null?'--':(gd>0?'+':'')+gd}</span><b>${n0(r.pts)}</b></div>`}).join('')+(zone?'<div class="mu" style="padding:8px 4px">Green: top 4 · Red: bottom 3</div>':'')}
+function sRender(){const lg=$('#slg').value,f=ld('c_spf_'+lg,null),r=ld('c_spr_'+lg,null);$('#sfx').innerHTML=f?f.map(fxCard).join('')||'<div class="mu">No upcoming matches found.</div>':'<div class="mu">Press Refresh to load.</div>';$('#srs').innerHTML=r?r.map(x=>rsCard(x,lg)).join('')||'<div class="mu">No results found.</div>':'';tbRender()}
+async function sFetch(x){const k=skey(x),lg=$('#slg').value;if(ld('c_spd_'+k,null)||sLoading[k])return;sLoading[k]=1;sRender();
+const j=await ask(`Search the web for the full details of the ${lg} match ${x.home} vs ${x.away} played on ${x.date||'its latest date'}. Reply with ONLY a JSON array containing ONE object: {"stats":[{"label":string,"home":number,"away":number}] (include Possession in percent, Shots, Shots on target, Corners, Fouls, Yellow cards, Red cards, Offsides and Passes where available),"moments":[{"min":string like "35'","team":"home" or "away","type":"goal" or "yellow" or "red" or "sub","text":string like "Cody Gakpo" or "Salah for Jones" for subs}] in chronological order,"lineups":{"home":{"formation":string,"players":[{"no":number,"name":string,"pos":"GK" or "DF" or "MF" or "FW"}] (the starting 11),"subs":[string]},"away":{same shape}}}. Use null or [] for anything you can't find.`,{},$('#sst'));
+delete sLoading[k];if(j&&j[0])sv('c_spd_'+k,j[0]);sRender()}
+$('#srs').onclick=e=>{const tb=e.target.closest('[data-mt]');if(tb){sOpen[tb.dataset.k]=+tb.dataset.mt;sRender();return}const h=e.target.closest('.mh');if(!h)return;const k=h.parentElement.dataset.mk;
+if(sOpen[k]!==undefined){delete sOpen[k];sRender()}else{sOpen[k]=0;const x=(ld('c_spr_'+$('#slg').value,[])).find(y=>skey(y)===k);sRender();if(x)sFetch(x)}};
+async function sLoad(){const lg=$('#slg').value,now=new Date(),b=$('#sgo'),st=$('#sst');
+const f=await ask(`Search the web for the next 5 upcoming ${lg} matches (today is ${now.toDateString()}, now is ${now.toISOString()}). Reply with ONLY a JSON array of objects: {"home":string,"away":string,"home_pos":number (league table position, null if unknown),"away_pos":number,"kickoff":string (ISO 8601 UTC like "2026-12-20T14:00:00Z"),"venue":string}. Earliest first.`,b,st);
+if(f){sv('c_spf_'+lg,f);sRender()}else if(f===null)return;
+const r=await ask(`Search the web for the 6 most recently finished ${lg} matches (today is ${now.toDateString()}). Reply with ONLY a JSON array of objects: {"home":string,"away":string,"hs":number,"as":number,"ht":string (half-time score like "1-0"),"date":"YYYY-MM-DD","home_pos":number,"away_pos":number}. Most recent first. Use null for anything you can't find.`,b,st);
+if(r){sv('c_spr_'+lg,r);sRender()}}
+async function tLoad(){const lg=$('#slg').value,j=await ask(`Search the web for the current ${lg} league table (today is ${new Date().toDateString()}). Reply with ONLY a JSON array with one object per team in table order (at most 24 teams): {"pos":number,"team":string,"p":number,"w":number,"d":number,"l":number,"gf":number,"ga":number,"pts":number}.`,$('#sgo'),$('#sst'));if(j&&j.length){sv('c_spt_'+lg,j);tbRender()}}
+$('#slg').value=ld('slg','Premier League');$('#slg').onchange=()=>{sv('slg',$('#slg').value);sRender()};$('#sgo').onclick=()=>$('#sp2').classList.contains('on')?tLoad():sLoad();sRender();
+// calculators
+function ev(src,x,deg){let s=src.replace(/×/g,'*').replace(/÷/g,'/').replace(/π/g,'PI').replace(/\^/g,'**').replace(/√/g,'sqrt').replace(/\bln\b/g,'log').replace(/\blog\b/g,'log10').replace(/(\d+(\.\d+)?)%/g,'($1/100)');
+if(/[^0-9a-zA-Z+\-*/().,\s]/.test(s))throw 0;const ids=s.match(/[a-zA-Z_]+/g)||[],ok=['sin','cos','tan','asin','acos','atan','sqrt','log','log10','abs','exp','floor','ceil','round','PI','E','x','pow'];if(ids.some(i=>!ok.includes(i)))throw 0;
+const r=deg?Math.PI/180:1,sc={sin:a=>Math.sin(a*r),cos:a=>Math.cos(a*r),tan:a=>Math.tan(a*r),asin:a=>Math.asin(a)/r,acos:a=>Math.acos(a)/r,atan:a=>Math.atan(a)/r,sqrt:Math.sqrt,log:Math.log,log10:Math.log10,abs:Math.abs,exp:Math.exp,floor:Math.floor,ceil:Math.ceil,round:Math.round,pow:Math.pow,PI:Math.PI,E:Math.E,x:x};
+return Function(...Object.keys(sc),'return ('+s+')')(...Object.values(sc))}
+function keys(box,disp,rows,deg){$(box).innerHTML=rows.map(k=>`<button>${k}</button>`).join('');$$(box+' button').forEach(b=>b.onclick=()=>{const k=b.textContent,d=$(disp);
+if(k==='C')d.value='';else if(k==='⌫')d.value=d.value.slice(0,-1);else if(k==='='){try{const v=ev(d.value,0,deg()&&deg().checked);d.value=+v.toPrecision(12)}catch(e){d.value='Error'}}else d.value=(d.value==='Error'?'':d.value)+(/^[a-z√]/.test(k)&&k.length>1?k+'(':k)})}
+keys('#kk1','#d1',['7','8','9','÷','C','4','5','6','×','⌫','1','2','3','-','%','0','.','(',')','+','='],()=>null);
+keys('#kk2','#d2',['sin','cos','tan','ln','log','asin','acos','atan','√','^','π','E','(',')','C','7','8','9','÷','⌫','4','5','6','×','%','1','2','3','-','.','0','.','+','='].filter((k,i)=>i!==31),()=>$('#deg'));
+function plot(){const c=$('#cv'),g=c.getContext('2d'),W=c.width,Hh=c.height,st=getComputedStyle(document.documentElement),tx=st.getPropertyValue('--tx'),mu=st.getPropertyValue('--bd'),ac=st.getPropertyValue('--ac'),
+a=+$('#x0').value,b=+$('#x1').value,y0=+$('#y0').value,y1=+$('#y1').value;g.clearRect(0,0,W,Hh);if(!(b>a&&y1>y0))return;
+const X=x=>(x-a)/(b-a)*W,Y=y=>Hh-(y-y0)/(y1-y0)*Hh;g.strokeStyle=mu;g.lineWidth=1;g.beginPath();
+for(let i=Math.ceil(a);i<=b;i++){g.moveTo(X(i),0);g.lineTo(X(i),Hh)}for(let j=Math.ceil(y0);j<=y1;j++){g.moveTo(0,Y(j));g.lineTo(W,Y(j))}g.stroke();
+g.strokeStyle=tx;g.beginPath();g.moveTo(X(0),0);g.lineTo(X(0),Hh);g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.stroke();
+g.strokeStyle=ac;g.lineWidth=2.5;g.beginPath();let pen=false;try{for(let i=0;i<=W;i++){const x=a+i/W*(b-a),y=ev($('#fx').value,x,true);if(isFinite(y)&&Math.abs(Y(y))<1e5){pen?g.lineTo(i,Y(y)):g.moveTo(i,Y(y));pen=true}else pen=false}}catch(e){g.fillStyle=tx;g.fillText('Can’t read that formula',10,20)}g.stroke()}
+$('#plot').onclick=plot;plot();
+const CF={a:['Length (m)','Width (m)'],c:['Length (m)','Width (m)','Thickness (cm)'],p:['Wall area (m²)','Coats','Coverage (m² per litre)'],t:['Area (m²)','Tile width (cm)','Tile length (cm)'],u:['Feet','Inches']},CD={a:[5,4],c:[5,4,10],p:[40,2,10],t:[20,30,30],u:[6,3]};
+function cfm(){const t=$('#ct').value;$('#cf').innerHTML=CF[t].map((l,i)=>`<div class="row"><span style="flex:0 0 150px">${l}</span><input type="number" step="any" value="${CD[t][i]}"></div>`).join('');$$('#cf input').forEach(i=>i.oninput=cr);cr()}
+function cr(){const t=$('#ct').value,v=$$('#cf input').map(i=>+i.value||0),f=n=>(+n.toFixed(2)).toLocaleString();let r='';
+if(t==='a')r=f(v[0]*v[1])+' m²';if(t==='c'){const m=v[0]*v[1]*v[2]/100;r=f(m)+' m³ ('+f(m*1.1)+' m³ with 10% extra)'}
+if(t==='p')r=f(v[0]*v[1]/(v[2]||1))+' litres';if(t==='t'){const n=v[0]*1e4/((v[1]*v[2])||1);r=Math.ceil(n)+' tiles ('+Math.ceil(n*1.1)+' with 10% extra)'}
+if(t==='u')r=f((v[0]*12+v[1])*.0254)+' m';$('#cr').textContent=r}
+$('#ct').onchange=cfm;cfm();
+// scoreboard
+const PRE={basketball:{steps:[1,2,3],tm:{dir:'down',min:12,per:4,lab:'Quarter'}},soccer:{steps:[1],tm:{dir:'up',min:45,per:2,lab:'Half'}},hockey:{steps:[1],tm:{dir:'down',min:20,per:3,lab:'Period'}},amfoot:{steps:[1,2,3,6,7],tm:{dir:'down',min:15,per:4,lab:'Quarter'}},
+volley:{steps:[1],se:{best:5,to:25,by2:true,dec:15}},badm:{steps:[1],se:{best:3,to:21,by2:true,cap:30}},tt:{steps:[1],se:{best:5,to:11,by2:true}},pickle:{steps:[1],se:{best:3,to:11,by2:true}},tennis:{steps:[1],names:['Player 1','Player 2'],se:{best:3,to:6,by2:true,cap:7}}};
+const bcol=['#a9c9f5','#f5b0b0','#b9e8c4','#f8e29a','#d8b4fe','#fbc4a0'],dflt=n=>[{n:n?n[0]:'Team A',s:0,w:0,g:0,c:bcol[0]},{n:n?n[1]:'Team B',s:0,w:0,g:0,c:bcol[1]}];
+let bsp=ld('bsp','custom'),tm=ld('tm',null)||dflt(),sh=ld('bsh',[]),pd=ld('bpd',0),bh=[],srv=ld('bsrv',0),bst=ld('bst',1),bly=ld('bly','row');
+const cu=ld('bcus',null);if(cu){$('#btm').checked=cu.tm;$('#bdir').value=cu.dir;$('#bmin').value=cu.min;$('#bse').checked=cu.se;$('#bbest').value=cu.best;$('#bto').value=cu.to;$('#bby2').checked=cu.by2}
+$('#bsp').value=bsp;$('#bly').value=bly;
+function acfg(){if(bsp==='tennis')return{steps:[1],names:PRE.tennis.names,se:{best:+$('#tbest').value,to:0},tennis:1};if(bsp!=='custom')return PRE[bsp];return{steps:[1,2,3,5,10],tm:$('#btm').checked?{dir:$('#bdir').value,min:+$('#bmin').value||10,per:0,lab:'Period'}:null,se:$('#bse').checked?{best:+$('#bbest').value,to:+$('#bto').value||0,by2:$('#bby2').checked}:null}}
+const bover=c=>c.se&&tm.some(t=>(t.w||0)>=Math.ceil(c.se.best/2));
+function rcfg(){const c=acfg(),r=[];$('#btp').hidden=!c.tm;$('#bes').hidden=!c.se||!!c.tennis;$('#btc').hidden=bsp!=='tennis';$('#bcf').hidden=bsp!=='custom';$('#bad').hidden=bsp!=='custom';
+$('#bst').innerHTML=c.steps.map(v=>`<option value="${v}">+${v}</option>`).join('');if(!c.steps.includes(bst))bst=c.steps[0];$('#bst').value=bst;$('#bst').hidden=c.steps.length<2;
+if(bsp!=='custom'){if(c.tm)r.push(`${c.tm.lab}s: ${c.tm.per} × ${c.tm.min} min${c.tm.dir==='up'?' (clock counts up)':''}`);if(c.tennis)r.push('Points 0 · 15 · 30 · 40 with deuce and advantage. Games to 6 (win by 2), tiebreak at 6–6.');else if(c.se)r.push(`Best of ${c.se.best} · first to ${c.se.to}${c.se.by2?', win by 2':''}${c.se.dec?` (deciding set to ${c.se.dec})`:''}${c.se.cap?`, max ${c.se.cap}`:''}${bsp==='tennis'?' · points here are games':''}`)}
+$('#bru').textContent=r.join(' · ')}
+function rbd(){const c=acfg(),mx=Math.max(...tm.map(t=>t.s)),cols=bly==='col'?1:Math.min(tm.length,2),wn=c.se?tm.find(t=>(t.w||0)>=Math.ceil(c.se.best/2)):null;
+$('#bwin').innerHTML=wn?`<div class="win">🏆 ${esc(wn.n)} wins the match!</div>`:'';$('#bd').className='bd';$('#bd').style.gridTemplateColumns='repeat('+cols+',1fr)';
+$('#bd').innerHTML=tm.map((t,i)=>c.tennis?tcard(t,i):`<div class="tc${t.s===mx&&mx>0?' lead':''}" style="background:${t.c}"><div class="tb"><input type="color" value="${t.c}" data-bc="${i}" aria-label="Team color">${tm.length>2?`<button class="x" data-bx="${i}" aria-label="Remove team">✕</button>`:''}</div><input type="text" value="${esc(t.n)}" data-bn="${i}" aria-label="Team name">${c.se?`<div style="font-weight:700;margin-top:6px">Sets: ${t.w||0}</div>`:''}<div class="sc">${t.s}</div><div class="bt"><button data-bm="${i}">−${bst}</button><button data-bp="${i}">+${bst}</button></div></div>`).join('');
+$('#bhs').textContent=sh.length?sh.map((x,i)=>'Set '+(i+1)+': '+x).join('  ·  '):''}
+const snap=()=>bh.push(JSON.stringify({tm,sh,pd,srv}));
+function bsave(){sv('bsrv',srv);sv('tm',tm);sv('bsh',sh);sv('bpd',pd);rbd()}
+function endSet(i){sh.push(tm.map(t=>t.s).join('–'));tm[i].w=(tm[i].w||0)+1;tm.forEach(t=>t.s=0)}
+function chk(i){const c=acfg();if(!c.se||!c.se.to)return;const won=tm.reduce((a,t)=>a+(t.w||0),0),to=c.se.dec&&won===c.se.best-1?c.se.dec:c.se.to,a=tm[i].s,o=Math.max(...tm.filter((_,k)=>k!==i).map(t=>t.s));if(a>=to&&(!c.se.by2||a-o>=2||(c.se.cap&&a>=c.se.cap)))endSet(i)}
+$('#bd').onclick=e=>{const g=a=>{const b=e.target.closest('['+a+']');return b?+b.getAttribute(a):null},p=g('data-bp'),m=g('data-bm'),x=g('data-bx'),c=acfg();
+if((p!==null||m!==null)&&bover(c))return;
+if(p!==null){snap();if(c.tennis)tp(p);else{tm[p].s+=bst;chk(p)}bsave()}else if(m!==null){snap();tm[m].s=c.se?Math.max(0,tm[m].s-bst):tm[m].s-bst;bsave()}else if(x!==null){snap();tm.splice(x,1);bsave()}};
+$('#bd').oninput=e=>{const n=e.target.dataset.bn,c=e.target.dataset.bc;if(n!==undefined){tm[n].n=e.target.value;sv('tm',tm)}if(c!==undefined){tm[c].c=e.target.value;sv('tm',tm);e.target.closest('.tc').style.background=e.target.value}};
+$('#bst').onchange=()=>{bst=+$('#bst').value;sv('bst',bst);rbd()};$('#bly').onchange=()=>{bly=$('#bly').value;sv('bly',bly);rbd()};
+$('#bad').onclick=()=>{if(tm.length>=6)return;snap();tm.push({n:'Team '+String.fromCharCode(65+tm.length),s:0,w:0,c:bcol[tm.length%6]});bsave()};
+$('#bes').onclick=()=>{const mx=Math.max(...tm.map(t=>t.s)),L=tm.filter(t=>t.s===mx);if(L.length!==1){$('#bru').textContent='Scores are tied, so no one can win the set yet.';return}snap();endSet(tm.indexOf(L[0]));bsave()};
+$('#bun').onclick=()=>{if(bh.length){const o=JSON.parse(bh.pop());tm=o.tm;sh=o.sh;pd=o.pd;srv=o.srv||0;bsave()}};
+$('#brs').onclick=()=>{snap();tm.forEach(t=>{t.s=0;t.w=0;t.g=0});sh=[];pd=0;srv=0;btreset();bsave()};
+$('#bsp').onchange=()=>{bsp=$('#bsp').value;sv('bsp',bsp);const c=acfg();tm=dflt(c.names);sh=[];pd=0;bh=[];srv=0;bst=c.steps[0];sv('bst',bst);btreset();rcfg();bsave()};
+$('#bcf').onchange=()=>{sv('bcus',{tm:$('#btm').checked,dir:$('#bdir').value,min:$('#bmin').value,se:$('#bse').checked,best:$('#bbest').value,to:$('#bto').value,by2:$('#bby2').checked});btreset();rcfg();rbd();btdraw()};
+// tennis scoring
+const cfgT=()=>({best:+$('#tbest').value,fin:$('#tfin').value,noAd:$('#tnoad').checked});
+const tc0=ld('tcfg',null);if(tc0){$('#tbest').value=tc0.b;$('#tfin').value=tc0.f;$('#tnoad').checked=tc0.n}
+$('#btc').onchange=()=>{sv('tcfg',{b:$('#tbest').value,f:$('#tfin').value,n:$('#tnoad').checked});rcfg();rbd()};
+function tbT(){const c=cfgT(),dec=tm.reduce((a,t)=>a+(t.w||0),0)===c.best-1;if(dec&&c.fin==='stb10')return 10;if(dec&&c.fin==='adv')return 0;return tm[0].g===6&&tm[1].g===6?7:0}
+function ptxt(i){const a=tm[i].s,b=tm[1-i].s;if(tbT())return String(a);if(a>=3&&b>=3&&!cfgT().noAd)return a>b?'Ad':'40';return['0','15','30','40'][Math.min(a,3)]}
+function winGame(i,tb){const o=1-i,T=tbT(),pts=[tm[0].s,tm[1].s];
+if(tb&&T===10){sh.push('['+pts.join('–')+']');tm[i].w++;tm.forEach(t=>{t.s=0;t.g=0});srv=1-srv;return}
+tm[i].g++;tm.forEach(t=>t.s=0);srv=1-srv;const a=tm[i].g,b=tm[o].g;
+if(tb||(a>=6&&a-b>=2)){sh.push(tm[0].g+'–'+tm[1].g+(tb?'('+Math.min(...pts)+')':''));tm[i].w++;tm.forEach(t=>t.g=0)}}
+function tp(i){const o=1-i,c=cfgT(),T=tbT();tm[i].s++;const a=tm[i].s,b=tm[o].s;
+if(T){if(a>=T&&a-b>=2)winGame(i,true);else if((a+b)%2===1)srv=1-srv;return}
+if(c.noAd?a>=4:(a>=4&&a-b>=2))winGame(i,false)}
+const tcard=(t,i)=>{const T=tbT(),deuce=!T&&!cfgT().noAd&&t.s>=3&&t.s===tm[1-i].s;
+return `<div class="tc" style="background:${t.c}"><div class="tb"><input type="color" value="${t.c}" data-bc="${i}" aria-label="Player color"><span style="font-weight:700">${srv===i?'🎾 Serving':''}</span></div><input type="text" value="${esc(t.n)}" data-bn="${i}" aria-label="Player name"><div style="font-weight:700;margin-top:6px">Sets ${t.w||0} · Games ${t.g||0}</div><div class="sc">${ptxt(i)}</div><div style="min-height:1.3em;font-weight:600">${deuce?'Deuce':T===10?'Match tiebreak':T?'Tiebreak':''}</div><div class="bt"><button data-bp="${i}">+ Point</button></div></div>`};
+// board timer
+let bt={ms:0,run:false,last:0,fired:false};
+function btreset(){const t=acfg().tm;bt={ms:t?(t.dir==='down'?t.min*60000:(t.per?pd*t.min*60000:0)):0,run:false,last:0,fired:false};$('#bts').textContent='Start'}
+function btval(){const t=acfg().tm,d=bt.run?performance.now()-bt.last:0;return t&&t.dir==='down'?bt.ms-d:bt.ms+d}
+function btdraw(){const t=acfg().tm;if(!t)return;let v=btval();
+if(t.dir==='down'&&v<=0){v=0;if(bt.run){bt.ms=0;bt.run=false;beep();$('#bts').textContent='Start'}}
+if(t.dir==='up'&&bt.run&&!bt.fired&&v>=(t.per?pd+1:1)*t.min*60000){bt.fired=true;beep()}
+const q=Math.floor(v/1000);$('#btt').textContent=p2(Math.floor(q/60))+':'+p2(q%60)+(t.dir==='down'&&v<60000?'.'+Math.floor(v/100)%10:'');$('#btl').textContent=t.lab+' '+(pd+1)+(t.per?' / '+t.per:'')}
+$('#bts').onclick=()=>{const t=acfg().tm;if(!t)return;if(bt.run){bt.ms=btval();bt.run=false;$('#bts').textContent='Start'}else{if(t.dir==='down'&&bt.ms<=0)return;bt.last=performance.now();bt.run=true;$('#bts').textContent='Pause'}btdraw()};
+$('#btr').onclick=()=>{btreset();btdraw()};
+$('#btn').onclick=()=>{const t=acfg().tm;if(!t||(t.per&&pd+1>=t.per))return;pd++;sv('bpd',pd);btreset();btdraw()};
+setInterval(btdraw,100);
+tm.forEach(t=>{t.w=t.w||0;t.g=t.g||0});rcfg();btreset();rbd();btdraw();
+// randomizer
+function rint(n){const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n}
+let rh=[];
+$('#rgo').onclick=()=>{let lo=Math.floor(+$('#rmin').value),hi=Math.floor(+$('#rmax').value),k=Math.max(1,Math.min(50,Math.floor(+$('#rcnt').value)||1));if(lo>hi)[lo,hi]=[hi,lo];const rg=hi-lo+1,out=[];
+if($('#runi').checked&&k>rg){$('#rres').textContent='';$('#rhist').textContent='Only '+rg+' different numbers are possible in that range.';return}
+while(out.length<k){const v=lo+rint(rg);if(!$('#runi').checked||!out.includes(v))out.push(v)}
+$('#rres').textContent=out.join(', ');rh.unshift(out.join(', '));rh=rh.slice(0,6);$('#rhist').textContent=rh.length>1?'Earlier: '+rh.slice(1).join('  ·  '):''};
+const PIP=['⚀','⚁','⚂','⚃','⚄','⚅'];
+function showDice(v,sd){$('#dres').innerHTML=v.map(x=>sd===6?`<span class="die six" aria-label="${x}">${PIP[x-1]}</span>`:`<span class="die">${x}</span>`).join('')}
+$('#dgo').onclick=()=>{const n=+$('#dn').value,sd=+$('#ds').value;let t=0;$('#dgo').disabled=true;
+const id=setInterval(()=>{showDice(Array.from({length:n},()=>1+rint(sd)),sd);if(++t>=10){clearInterval(id);const v=Array.from({length:n},()=>1+rint(sd));showDice(v,sd);$('#dsum').textContent=n>1?'Total '+v.reduce((a,b)=>a+b,0):'';$('#dgo').disabled=false}},60)};
+let wl=[],wrot=0,wspin=false;
+$('#wo').value=ld('wopts',['Pizza','Sushi','Burgers','Salad']).join('\n');
+const wopts=()=>$('#wo').value.split('\n').map(x=>x.trim()).filter(Boolean);
+function drawW(){wl=wopts();const c=$('#wv'),g=c.getContext('2d'),W=c.width,R=W/2-8,n=wl.length,a=2*Math.PI/n;g.clearRect(0,0,W,W);
+if(n<2){g.fillStyle='#888';g.textAlign='center';g.font='18px system-ui,sans-serif';g.fillText('Add at least 2 options',W/2,W/2);return}
+for(let i=0;i<n;i++){const st=wrot+i*a;g.beginPath();g.moveTo(W/2,W/2);g.arc(W/2,W/2,R,st,st+a);g.closePath();g.fillStyle=`hsl(${i*360/n},75%,${i%2?82:87}%)`;g.fill();g.strokeStyle='rgba(0,0,0,.12)';g.stroke();
+g.save();g.translate(W/2,W/2);g.rotate(st+a/2);g.fillStyle='#1f2937';g.textAlign='right';g.font=(n>14?13:n>8?16:19)+'px system-ui,sans-serif';g.fillText(wl[i].slice(0,16),R-14,6);g.restore()}
+g.beginPath();g.arc(W/2,W/2,16,0,7);g.fillStyle='#fff';g.fill();g.stroke();
+g.beginPath();g.moveTo(W/2-12,2);g.lineTo(W/2+12,2);g.lineTo(W/2,30);g.closePath();g.fillStyle='#ef4444';g.fill()}
+$('#wo').oninput=()=>{sv('wopts',wopts());drawW()};
+$('#wsp').onclick=()=>{if(wspin)return;wl=wopts();const n=wl.length;if(n<2){$('#wrs').textContent='Add at least 2 options.';return}
+const idx=rint(n),a=2*Math.PI/n,T=2*Math.PI,base=-Math.PI/2-(idx+.5+(rint(1000)/1000-.5)*.7)*a,cur=wrot,d=((base-cur)%T+T)%T+T*(5+rint(3)),t0=performance.now();wspin=true;$('#wrs').textContent='';$('#wsp').disabled=true;
+const f=now=>{const k=Math.min((now-t0)/4500,1);wrot=cur+d*(1-Math.pow(1-k,3));drawW();if(k<1)requestAnimationFrame(f);else{wspin=false;wrot%=T;$('#wsp').disabled=false;$('#wrs').textContent='🎉 '+wl[idx];if($('#wrm').checked){$('#wo').value=wl.filter((_,i)=>i!==idx).join('\n');sv('wopts',wopts());drawW()}}};requestAnimationFrame(f)};
+drawW();
+// notes & to-do
+let nt=ld('nt',[]),tds=ld('tds',[]);
+function rnote(){$('#nlist').innerHTML=nt.map((n,i)=>`<div class="card"><button class="del" data-n="${i}">✕</button><b>${esc(n.t||'Untitled')}</b><div style="white-space:pre-wrap">${esc(n.b)}</div></div>`).join('')||'<div class="mu">No notes yet.</div>';$$('[data-n]').forEach(b=>b.onclick=()=>{nt.splice(+b.dataset.n,1);sv('nt',nt);rnote()})}
+$('#na').onclick=()=>{if(!$('#nt').value&&!$('#nb').value)return;nt.unshift({t:$('#nt').value,b:$('#nb').value});sv('nt',nt);$('#nt').value=$('#nb').value='';rnote()};
+function rtd(){$('#tl').innerHTML=tds.map((t,i)=>`<div class="wc"><label><input type="checkbox" data-c="${i}" ${t.k?'checked':''} style="padding:0"> <span style="${t.k?'text-decoration:line-through;color:var(--mu)':''}">${esc(t.t)}</span></label><button class="del" data-r="${i}">✕</button></div>`).join('')||'<div class="mu">Nothing to do.</div>';
+$$('[data-c]').forEach(c=>c.onchange=()=>{tds[+c.dataset.c].k=c.checked;sv('tds',tds);rtd()});$$('[data-r]').forEach(b=>b.onclick=()=>{tds.splice(+b.dataset.r,1);sv('tds',tds);rtd()})}
+$('#ta').onclick=()=>{const v=$('#td').value.trim();if(v){tds.push({t:v,k:false});sv('tds',tds);$('#td').value='';rtd()}};
+$('#td').onkeydown=e=>{if(e.key==='Enter')$('#ta').click()};
+async function ask(prompt,btn,st){let sm=null;try{sm=window.claude&&await claude.use('sample')}catch(e){}
+if(!sm){st.textContent='Live data isn’t available in this view.';return null}
+btn.disabled=true;st.textContent='Searching the web…';
+try{const l=await sm.limits();if(!l.webSearch){st.textContent='Web search isn’t available for your account here.';return null}
+const r=await sm(prompt,{webSearch:true}),m=r.text.replace(/```json|```/g,'').trim(),j=JSON.parse(m.slice(m.indexOf('['),m.lastIndexOf(']')+1));st.textContent='Updated '+new Date().toLocaleTimeString()+' · found by Claude searching the web, so double-check anything important.';return j}
+catch(e){st.textContent=e&&e.code==='not_granted'?'Permission was declined.':e&&e.code==='rate_limited'?'Too many requests, try again soon.':'Couldn’t load that. Try again.';return null}finally{btn.disabled=false}}
+$('#nbtn').onclick=async()=>{const c=nc[$('#nc').value],j=await ask(`Search the web for today’s top news headlines in ${c[0]} (today is ${new Date().toDateString()}). Reply with ONLY a JSON array of 8 objects: {"title":string,"summary":string (one sentence),"source":string,"url":string (the article’s full https link, taken from your search results)}. Write in ${{th:'Thai',ja:'Japanese'}[c[2]]||'English'}.`,$('#nbtn'),$('#nst'));
+if(j)$('#nl').innerHTML=j.map(x=>`<a class="ev nl" target="_blank" rel="noopener" href="${esc(nHref(x))}" style="border-color:var(--ac)"><b>${esc(x.title)}</b><br><span class="mu">${esc(x.summary)} — ${esc(x.source)} ↗</span></a>`).join('')};
+function rstats(){$('#s-p').textContent=evs.length;$('#s-t').textContent=tds.filter(t=>!t.k).length;$('#s-n').textContent=nt.length;$('#s-h').textContent=hol(new Date().getFullYear()).length}
+const WI=[[/thunder|storm/i,'⛈️'],[/snow|sleet|ice/i,'❄️'],[/rain|shower|drizzle/i,'🌧️'],[/fog|mist|haze/i,'🌫️'],[/partly|mostly sunny|few clouds|scattered/i,'⛅'],[/cloud|overcast/i,'☁️'],[/clear|sunny|fair/i,'☀️']];
+const wicon=c=>(WI.find(w=>w[0].test(c))||[0,'🌡️'])[1],nRow=x=>`<a class="ev nl" target="_blank" rel="noopener" href="${esc(nHref(x))}" style="border-color:var(--ac)"><b>${esc(x.title)}</b><br><span class="mu">${esc(x.summary)} — ${esc(x.source)} ↗</span></a>`,sRow=x=>`<div class="wc"><span><span class="mu">${esc(x.league||x.date||'')}</span><br>${esc(x.home)} vs ${esc(x.away)}</span><span style="text-align:right"><b>${esc(x.score||'–')}</b><br><span class="mu">${esc(x.status)}</span></span></div>`;
+function setW(w){$('#hwi').textContent=wicon(w.condition||'');$('#hwt').textContent=Math.round(w.temp_c)+'°C';$('#hwc').textContent=(w.condition||'')+' · '+(w.place||'');$('#hwh').textContent='High '+Math.round(w.high_c)+'° · Low '+Math.round(w.low_c)+'° · Humidity '+Math.round(w.humidity)+'%'}
+function showList(id,fn,j,none){$(id).innerHTML=j.map(fn).join('')||'<div class="mu">'+(none||'Nothing found.')+'</div>'}
+function showCached(){const w=ld('c_hw',null),n=ld('c_hn',null),s=ld('c_hs',null);if(w)setW(w);if(n)showList('#hnl',nRow,n.slice(0,1))}
+$('#wcity').value=ld('wcity','Bangkok');$('#wcity').onchange=()=>sv('wcity',$('#wcity').value);
+async function loadW(co){const c=$('#wcity').value||'Bangkok',j=await ask(`Search the web for the current weather ${co?'at latitude '+co.a+', longitude '+co.b:'in '+c}. Reply with ONLY a JSON array containing one object: {"place":string,"temp_c":number,"condition":string (2-3 words like "Partly cloudy"),"high_c":number,"low_c":number,"humidity":number}.`,$('#hwb'),$('#hws'));if(j&&j[0]){sv('c_hw',j[0]);setW(j[0])}}
+$('#hwb').onclick=()=>loadW();
+$('#hwl').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>loadW({a:p.coords.latitude.toFixed(3),b:p.coords.longitude.toFixed(3)}),()=>{$('#hws').textContent='Location was blocked. Type a city instead.'}):($('#hws').textContent='Location isn’t supported here.');
+$('#hnc').innerHTML=$('#nc').innerHTML;
+$('#hnc').value=ld('hnc','0');
+const liveRow=x=>`<div class="wc"><span><span class="mu">${esc(x.league||'')}</span><br><b>${esc(x.home)}</b> vs <b>${esc(x.away)}</b></span><span style="text-align:right"><b style="font-size:1.6rem">${esc(x.score||'–')}</b><br><span class="mu">🔴 ${esc(x.status||'Live')}</span></span></div>`;
+let busy=false,stopAuto=false,skip=0,seenN=[],seenM=[];
+const nHref=x=>/^https?:\/\//i.test(x.url||'')?x.url:'https://www.google.com/search?q='+encodeURIComponent((x.title||'')+' '+(x.source||''));
+async function liveNews(){const c=nc[$('#hnc').value],j=await ask(`Search the web for one important news headline right now in ${c[0]} (today is ${new Date().toDateString()}). It must NOT be any of these already shown: ${JSON.stringify(seenN)}. Reply with ONLY a JSON array of exactly 1 object: {"title":string,"summary":string (one sentence),"source":string,"url":string (the article’s full https link, taken from your search results)}. Write in ${{th:'Thai',ja:'Japanese'}[c[2]]||'English'}.`,{},$('#hns'));if(j&&j[0]){seenN.push(j[0].title);seenN=seenN.slice(-6);sv('c_hn',j.slice(0,1));showList('#hnl',nRow,j.slice(0,1))}}
+async function liveSoccer(){const d=new Date(),j=await ask(`Search the web for an English Premier League match being played live right now (today is ${d.toISOString().slice(0,10)}, the time is ${d.toISOString().slice(11,16)} UTC). If several are live, pick one that is NOT any of these already shown: ${JSON.stringify(seenM)} (if only one is live, show it). Reply with ONLY a JSON array of exactly 1 object: {"league":string,"home":string,"away":string,"score":string (current score like "1-0"),"status":string (like "63'" or "Half-time")}. If no match is live right now, reply with [].`,{},$('#hss'));if(j){if(j[0])seenM=[j[0].home+' v '+j[0].away].concat(seenM).slice(0,3);else seenM=[];sv('c_hs',j.slice(0,1));showList('#hsl',liveRow,j.slice(0,1));$('#lvc').hidden=!j[0]}}
+$('#hnc').onchange=()=>{sv('hnc',$('#hnc').value);liveNews()};
+async function refreshHome(){if(busy||stopAuto||document.hidden||!$('#home').classList.contains('on'))return;if(skip>0){skip--;return}busy=true;
+try{await liveNews();await liveSoccer();const t=$('#hns').textContent+$('#hss').textContent;if(/declined|isn’t available|available in this view/.test(t))stopAuto=true;else if(/Too many/.test(t))skip=5}finally{busy=false}}
+setInterval(refreshHome,60000);setTimeout(refreshHome,800);
+function rhome(){const n=new Date(),h=n.getHours(),k=ymd(n),H=Object.fromEntries(hol(n.getFullYear()));
+$('#hg').textContent=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+const fy=n.getFullYear(),first=new Date(fy,n.getMonth(),1).getDay(),dm=new Date(fy,n.getMonth()+1,0).getDate();let g=['S','M','T','W','T','F','S'].map(d=>`<div class="h">${d}</div>`).join('')+'<div class="h"></div>'.repeat(first);
+for(let d=1;d<=dm;d++){const q=fy+'-'+p2(n.getMonth()+1)+'-'+p2(d);g+=`<div class="${q===k?'td':''}" onclick="location.hash='calendar'"><span class="${H[q]?'hol':''}">${d}</span>${H[q]?'<span class="dot" style="background:var(--hol)">&nbsp;</span>':''}${evs.filter(e=>e.d===q).slice(0,2).map(e=>`<span class="dot" style="background:${e.c}">&nbsp;</span>`).join('')}</div>`}
+$('#hcal').innerHTML=g;$('#hmn').textContent=n.toLocaleDateString([], {month:'long',year:'numeric'});
+const up=evs.filter(e=>e.d>=k).sort((a,b)=>(a.d+(a.tm||'')).localeCompare(b.d+(b.tm||''))).slice(0,4),open=tds.filter(t=>!t.k).length;
+$('#hs').innerHTML=(H[k]?`<div class="ev hol" style="border-color:var(--hol)">🇹🇭 Today: ${esc(H[k])}</div>`:'')+(up.map(e=>`<div class="ev" style="border-color:${e.c}"><b>${esc(e.t)}</b> · ${e.d===k?'Today':e.d}${e.tm?' '+e.tm:''}${e.p?'<br>📍 '+esc(e.p):''}</div>`).join('')||'<div class="mu">No upcoming plans.</div>')+`<div class="mu" style="margin-top:8px">${open} open task${open===1?'':'s'} on your to-do list</div>`}
+showCached();rww();rwx();rnote();rtd();tick();route();
+</script></body></html>
